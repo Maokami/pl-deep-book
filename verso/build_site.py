@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 
-from polish import polish_page
+from polish import add_reader_actions, polish_page
 from lean_playground import playground_config
 
 HERE = Path(__file__).resolve().parent
@@ -61,7 +61,7 @@ def run(*args, cwd=HERE):
     subprocess.run(args, cwd=cwd, check=True)
 
 
-def add_reader_tools(html, path, english, translated, previous, following, revision):
+def add_reader_tools(html, path, english, translated, previous, following):
     alternate = ("ko/" if english else "../") + (path + "/" if path else "")
     lang = "한국어" if english else "English"
     position = "Chapter navigation" if english else "장 이동"
@@ -75,11 +75,8 @@ def add_reader_tools(html, path, english, translated, previous, following, revis
         choices = current + link if english else link + current
         edition_switch = f'<nav class="edition-switch" aria-label="{"Reading language" if english else "교재 언어"}">{choices}</nav>'
     if path.startswith("chapter-"):
-        page = "https://maokami.github.io/pl-deep-book/" + ("" if english else "ko/") + path + "/"
         chapter = path.removeprefix("chapter-").upper()
-        query = urlencode({"template": "question.md", "title": f"[{chapter}] ",
-                           "body": f"Chapter: {chapter}\nRevision: {revision}\n\n## 본문 위치\n\n{page}\n\n## 질문\n\n"})
-        nav.append(f'<a href="{REPO}/issues/new?{escape(query)}">{"Question" if english else "질문"}</a>')
+        nav.append(f'<a href="{path}/#textbook-feedback">{"Question" if english else "질문"}</a>')
         discussions = urlencode({"discussions_q": f'"{chapter}"'})
         corrections = urlencode({"q": f'is:issue label:"textbook feedback" "[{chapter}]"'})
         nav.append(f'<a href="{REPO}/discussions?{escape(discussions)}">{"Discussion" if english else "토론"}</a>')
@@ -182,7 +179,13 @@ def build():
                     html = html.replace("</head>", '<link rel="stylesheet" href="static/workbook-views.css">'
                                         '<script type="module" src="static/workbook-views.mjs"></script></head>', 1)
                 html = html.replace("</head>", f'<meta name="book-source-commit" content="{revision}"></head>', 1)
-                html = add_reader_tools(html, path, english, path in translated, previous, following, revision)
+                html = add_reader_tools(html, path, english, path in translated, previous, following)
+                if path in chapters:
+                    site_url = "https://maokami.github.io/pl-deep-book/"
+                    chapter_url = site_url + ("" if english else "ko/") + path + "/"
+                    html = add_reader_actions(html, session=path.removeprefix("chapter-").upper(),
+                                              revision=revision, chapter_url=chapter_url,
+                                              language="en" if english else "ko")
                 label = "Third-party notices" if english else "제3자 라이선스 고지"
                 types = "Text: CC BY 4.0 · Code: Apache-2.0" if english else "글 CC BY 4.0 · 코드 Apache-2.0"
                 details = "License details" if english else "라이선스 안내"
