@@ -64,6 +64,9 @@
     input.form.addEventListener("keydown", event => {
       if (event.key === "Escape") dismissResults();
     });
+    input.form.addEventListener("focusout", event => {
+      if (event.relatedTarget && !input.form.contains(event.relatedTarget)) dismissResults();
+    });
     // Pointer dismissal keeps clicks inside the form independent of browser focus behavior.
     document.addEventListener("pointerdown", event => {
       if (!input.form.contains(event.target)) dismissResults();
