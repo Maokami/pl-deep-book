@@ -3,11 +3,34 @@ html[data-deep-theme="dark"] body,
 html[data-deep-theme="dark"] main,
 html[data-deep-theme="dark"] #toc { background: #192125; color: #e4eeee; }
 html[data-deep-theme="dark"] :is(main, #toc) a { color: #a8dfc8; }
+html[lang] { --textbook-measure: 100%; }
+.deep-reader-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .deep-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-block: .7rem; }
 .deep-controls button, .deep-search input { font: inherit; }
-.deep-search { display: flex; gap: .5rem; flex-wrap: wrap; }
-.deep-search input { max-inline-size: 100%; }
+.deep-search { position: relative; display: flex; gap: .3rem; align-items: center; margin-inline-start: auto; }
+.deep-search :is(input, button), .deep-controls button {
+  border: 1px solid #c9d8d4;
+  border-radius: .3rem;
+  background: Canvas;
+  color: CanvasText;
+  padding: .35em .55em;
+}
+.deep-search input { inline-size: clamp(7rem, 16vw, 15rem); }
+#deep-search-results {
+  position: absolute;
+  z-index: 10;
+  inset: 100% 0 auto auto;
+  min-inline-size: min(20rem, 85vw);
+  padding: .75rem 1.5rem;
+  border: 1px solid #c9d8d4;
+  border-radius: .3rem;
+  background: Canvas;
+  color: CanvasText;
+}
 #deep-search-results:empty { display: none; }
+.deep-section-nav { margin-block-end: 1rem; }
+.deep-section-nav a { padding-block: .22rem; }
+.chapter-guide h2 { font-size: 1rem; margin-block: 0 .35rem; color: inherit; }
 .display-math { overflow: auto; margin-block: 1rem; }
 .translation-note { border-inline-start: .2rem solid currentColor; padding-inline-start: .7rem; }
 main textarea { display: block; box-sizing: border-box; width: 100%; }

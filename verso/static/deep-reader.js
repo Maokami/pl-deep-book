@@ -7,6 +7,7 @@
   const themeKey = "pl-deep-book-theme";
   function applyTheme(value) {
     document.documentElement.dataset.deepTheme = value;
+    document.documentElement.toggleAttribute("data-textbook-dark", value === "dark");
     theme?.setAttribute("aria-pressed", String(value === "dark"));
   }
   applyTheme(storage.get(themeKey) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
@@ -18,6 +19,16 @@
 
   const input = document.getElementById("deep-search");
   const results = document.getElementById("deep-search-results");
+  input?.form.addEventListener("submit", event => {
+    event.preventDefault();
+    input.dispatchEvent(new Event("input"));
+  });
+  input?.form.addEventListener("focusout", event => {
+    if (!input.form.contains(event.relatedTarget)) results.replaceChildren();
+  });
+  input?.addEventListener("keydown", event => {
+    if (event.key === "Escape") results.replaceChildren();
+  });
   let catalog;
   input?.addEventListener("input", async () => {
     const query = input.value.trim().toLocaleLowerCase();
@@ -30,7 +41,8 @@
         return response.json();
       });
       const pages = await catalog;
-      if (query !== input.value.trim().toLocaleLowerCase()) return;
+      if (query !== input.value.trim().toLocaleLowerCase() ||
+          !input.form.contains(document.activeElement)) return;
       const matches = pages.filter(page => (page.title + " " + page.text).toLocaleLowerCase().includes(query));
       for (const page of matches.slice(0, 12)) {
         const entry = document.createElement("li");
