@@ -1,8 +1,3 @@
-html[data-deep-theme="dark"] { color-scheme: dark; }
-html[data-deep-theme="dark"] body,
-html[data-deep-theme="dark"] main,
-html[data-deep-theme="dark"] #toc { background: #192125; color: #e4eeee; }
-html[data-deep-theme="dark"] :is(main, #toc) a { color: #a8dfc8; }
 html[lang] { --textbook-measure: 100%; }
 .deep-reader-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .deep-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-block: .7rem; }
