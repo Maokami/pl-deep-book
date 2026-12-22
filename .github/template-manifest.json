@@ -2,7 +2,7 @@
   "files": {
     ".copier-answers.yml": {
       "mode": "100644",
-      "sha256": "9fb1b21eb1124d9caf625f0d758811cd3287f7dd5eb7399541a126d45524b8d4"
+      "sha256": "ee782298ac03b9d8e17aa916a6e28a147b270e3f675d1df306f59b821492b7d4"
     },
     ".devcontainer/author/devcontainer.json": {
       "mode": "100644",
@@ -54,7 +54,7 @@
     },
     "verso/polish.py": {
       "mode": "100644",
-      "sha256": "bb7249668a8c4b14bd3de7863d75559b1475f9530225c0352cd75858dd68a362"
+      "sha256": "ca7ba35713ac37ed517cb2d973f626f2feb0d86a85b8a1da963954f9d0f9971f"
     },
     "verso/static/lean-playground.css": {
       "mode": "100644",
@@ -66,7 +66,7 @@
     },
     "verso/static/textbook-ui.css": {
       "mode": "100644",
-      "sha256": "e7f7942df69eccf140ca287309f6ea7eb113b124a730bd800f3f6e8a494a7655"
+      "sha256": "fa5285eba6846954b446e820e6154d9a650eeba60ed41c8d9d394de88ecebbb9"
     },
     "verso/static/workbook-drafts.mjs": {
       "mode": "100644",
@@ -87,6 +87,6 @@
   },
   "profile": "verso-translated",
   "schema_version": 1,
-  "template_commit": "2040c8396447952e472526e1df0359ccec9fc1bd",
-  "template_tag": "v0.7.1-6-g2040c83"
+  "template_commit": "a90087ffdfa2375e25ff3aa7a066a992118b541b",
+  "template_tag": "v0.7.1-11-ga90087f"
 }

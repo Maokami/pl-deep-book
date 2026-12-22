@@ -499,6 +499,23 @@ main section .math.display {
   margin-bottom: .8rem;
   font-size: .9rem;
 }
+#textbook-feedback .study-actions { gap: .5rem 1rem; }
+#textbook-feedback [data-feedback-kind="question"] {
+  padding: .48rem .8rem;
+  border: 1px solid transparent;
+  border-radius: .45rem;
+  background: #23584c;
+  color: #fff;
+  text-decoration: none;
+}
+#textbook-feedback [data-feedback-kind="question"]:is(:hover, :focus-visible) { background: #163e36; }
+#textbook-feedback [data-feedback-kind="correction"] {
+  padding-block: .35rem;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .study details {
   margin: 0;
   border-top: 1px solid #e6ecef;

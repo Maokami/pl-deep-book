@@ -352,7 +352,7 @@ def check_chapter_zero(site, book):
 
 
 def add_reader_actions(html, *, session, revision, chapter_url, language):
-    """Add public issue links to a rendered chapter before its closing main tag."""
+    """Add public issue links to a rendered chapter inside the chapter column, before its closing pager."""
     from html import escape
     from urllib.parse import urlencode
 
@@ -383,13 +383,25 @@ def add_reader_actions(html, *, session, revision, chapter_url, language):
             ),
         })
         href = escape(f"https://github.com/Maokami/pl-deep-book/issues/new?{query}", quote=True)
-        actions.append(f'<li><a href="{href}">{label}</a></li>')
+        actions.append(f'<a data-feedback-kind="{kind}" href="{href}">{label}</a>')
     panel = (
         '<aside class="study" id="textbook-feedback" aria-labelledby="textbook-feedback-title">'
         f'<h2 id="textbook-feedback-title">{heading}</h2>'
-        f'<ul class="study-actions">{"".join(actions)}</ul></aside>'
+        f'<div class="study-actions">{"".join(actions)}</div></aside>'
     )
-    return html.replace("</main>", panel + "</main>", 1)
+    main_end = html.index("</main>")
+    wrapper = re.search(r'<div\b[^>]*\bclass="content-wrapper"[^>]*>', html[:main_end])
+    if wrapper:
+        wrapper_end = _find_matching_close(html, "div", wrapper.end())
+        if wrapper.end() <= wrapper_end <= main_end:
+            main_end = html.rindex("</div", wrapper.end(), wrapper_end)
+            pagers = list(re.finditer(
+                r'<nav\b[^>]*\bclass="prev-next-buttons(?: [^"]*)?"[^>]*>',
+                html[wrapper.end():main_end],
+            ))
+            if pagers:
+                main_end = wrapper.end() + pagers[-1].start()
+    return html[:main_end] + panel + html[main_end:]
 
 
 def apply_moved_anchors(site, mapping_file):
