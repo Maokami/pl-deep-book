@@ -1,5 +1,10 @@
 {
   "entries": {
+    ".github/CODEOWNERS": {
+      "base_sha256": "b9f5c868cfe60e073c9a576618bcb9fa01fd9ba5ec00199b35193d846dc656b8",
+      "local_sha256": "b1b4ed131451dded4b9205fed0a81249eb834fba833f7a46d7a1453df8779404",
+      "reason": "The published English manuscripts live under translations/en rather than in generated Verso modules."
+    },
     "verso/static/lean-playground.css": {
       "base_sha256": "b656175801f035fc2b077ef8847e19eace04731d7646b1e5565ac45a56978b58",
       "local_sha256": "a96796fd2b326c795cd3992099cc7e831d777eb28ad1266efab7b39add674e46",
