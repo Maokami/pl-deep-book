@@ -3,7 +3,7 @@
 수리논리에서 시작해 λ-계산, 타입 시스템, 프로그램 동치, 표시 의미론, 프로그램과 컴파일러 검증을 공부한다. 본편 43장과 추가 연습 344문항, Lean 풀이 129개가 있다.
 
 - [한국어판](https://maokami.github.io/pl-deep-book/ko/)
-- [English edition](https://maokami.github.io/pl-deep-book/), 번역 대기 중인 장은 영어판 차례에서도 한국어 원문으로 열린다.
+- [English edition](https://maokami.github.io/pl-deep-book/) (본문과 추가 연습 전체)
 - [첫 수업](https://maokami.github.io/pl-deep-book/ko/first-lesson/)
 - [120주 학습 계획](https://maokami.github.io/pl-deep-book/ko/schedule/)
 - [증명 전 진단](https://maokami.github.io/pl-deep-book/ko/diagnostic/)

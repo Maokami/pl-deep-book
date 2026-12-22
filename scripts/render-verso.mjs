@@ -133,7 +133,12 @@ for (const page of pages) {
   page.source = await readFile(join(root, page.folder, page.id + '.md'), 'utf8');
   const file = page.folder + '/' + page.id + '.md';
   const translation = manifest[file];
-  if (!translation) continue;
+  if (!translation) {
+    if (page.path.startsWith('chapter-') || page.folder === 'workbook') {
+      throw new Error('Missing required English translation: ' + file);
+    }
+    continue;
+  }
   if (digest(page.source) !== translation.ko) throw new Error('Source translation drift: ' + file);
   page.english = await readFile(join(root, 'translations/en', file), 'utf8');
   if (digest(page.english) !== translation.en) throw new Error('English translation drift: ' + file);
@@ -182,18 +187,20 @@ for (const english of [false, true]) {
       links.push([english ? 'Chapter' : '본편', 'chapter-' + page.id + '/']);
     }
     const notice = english && !page.english
-      ? '<p class="translation-note">The English translation is pending. The Korean original follows.</p>'
+      ? '<p class="translation-note">This supplementary resource is in Korean.</p>'
       : '';
     const shortcuts = links.map(([label, href]) => '<p><a href="' + href + '">' + label + '</a></p>').join('');
     let body = marked.parser(tokens);
     if (page.path.startsWith('chapter-')) {
       const defaults = ['핵심 개념 정의', '대표 증명 재구성', 'Lean 형식화', '원전과 비교'];
-      const labels = skills.get(page.id) ?? defaults;
+      const labels = english ? ['Define key concepts', 'Reconstruct a proof', 'Formalize in Lean', 'Compare with a source']
+        : skills.get(page.id) ?? defaults;
       const checks = labels.map((label, index) =>
         '<p><label><input type="checkbox" data-study-check="' + page.id + '-' + index + '"> ' +
         escape(label) + '</label></p>').join('');
-      body += '<details class="study" lang="ko"><summary>학습 기록</summary>' + checks +
-        '<label>메모<textarea rows="3" data-study-check="' + page.id + '-notes"></textarea></label></details>';
+      body += '<details class="study"><summary>' + (english ? 'Study progress' : '학습 기록') + '</summary>' + checks +
+        '<label>' + (english ? 'Notes' : '메모') + '<textarea rows="3" data-study-check="' +
+        page.id + '-notes"></textarea></label></details>';
     }
     if (page.id === 'glossary' || page.id === 'sources') {
       const sectionTitle = page.id === 'glossary' ? '용어풀이' : '출처와 더 읽기';
@@ -233,6 +240,6 @@ for (const english of [false, true]) {
 }
 await writeFile(join(fragments, 'pages.json'), JSON.stringify({
   paths: pages.map(page => page.path),
-  english: pages.filter(page => page.english).map(page => page.path),
+  koreanOnly: pages.filter(page => !page.english).map(page => page.path),
   lean: [...leanSources],
 }));

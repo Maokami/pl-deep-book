@@ -61,7 +61,7 @@ def run(*args, cwd=HERE):
     subprocess.run(args, cwd=cwd, check=True)
 
 
-def add_reader_tools(html, path, english, translated, previous, following):
+def add_reader_tools(html, path, english, korean_only, previous, following):
     alternate = ("ko/" if english else "../") + (path + "/" if path else "")
     lang = "한국어" if english else "English"
     position = "Chapter navigation" if english else "장 이동"
@@ -69,7 +69,7 @@ def add_reader_tools(html, path, english, translated, previous, following):
     search = "Search the book" if english else "교재 검색"
     nav = [f'<button type="button" id="deep-theme">{theme}</button>']
     edition_switch = ""
-    if english or translated or not path:
+    if english or not korean_only:
         link = f'<a hreflang="{"ko" if english else "en"}" href="{alternate}">{lang}</a>'
         current = f'<span aria-current="true">{"English" if english else "한국어"}</span>'
         choices = current + link if english else link + current
@@ -105,7 +105,7 @@ def build():
     run("lake", "build", "+DeepBook", "+DeepBookEn")
     data = json.loads((FRAGMENTS / "pages.json").read_text())
     paths = data["paths"]
-    translated = set(data["english"])
+    korean_resources = set(data["koreanOnly"])
     editor, project = playground_config(HERE / "lean-playground.json")
     chapters = [path for path in paths if path.startswith("chapter-")]
     source = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
@@ -155,8 +155,8 @@ def build():
                     if replaced != 1:
                         raise ValueError(f"Expected one content slot in {path}; found {replaced}")
                     title = re.search(r"<title>(.*?)</title>", html, re.S)[1]
-                    fallback = "ko/" if english and path not in translated else ""
-                    index.append({"path": fallback + path + "/", "title": unescape(title).strip(),
+                    supplemental_prefix = "ko/" if english and path in korean_resources else ""
+                    index.append({"path": supplemental_prefix + path + "/", "title": unescape(title).strip(),
                                   "text": unescape(re.sub(r"<[^>]*>", " ", body))})
                 previous = following = None
                 if path in chapters:
@@ -179,7 +179,7 @@ def build():
                     html = html.replace("</head>", '<link rel="stylesheet" href="static/workbook-views.css">'
                                         '<script type="module" src="static/workbook-views.mjs"></script></head>', 1)
                 html = html.replace("</head>", f'<meta name="book-source-commit" content="{revision}"></head>', 1)
-                html = add_reader_tools(html, path, english, path in translated, previous, following)
+                html = add_reader_tools(html, path, english, path in korean_resources, previous, following)
                 if path in chapters:
                     site_url = "https://maokami.github.io/pl-deep-book/"
                     chapter_url = site_url + ("" if english else "ko/") + path + "/"
@@ -195,7 +195,7 @@ def build():
                 html = html.replace("</main>", footer + "</main>", 1)
                 if english:
                     html = re.sub(r'href="([\w-]+)/', lambda match:
-                                  f'href="ko/{match[1]}/' if match[1] in paths and match[1] not in translated
+                                  f'href="ko/{match[1]}/' if match[1] in korean_resources
                                   else match[0], html)
                 file.write_text(polish_page(html, is_chapter=path in chapters))
             (edition / "search-book.json").write_text(json.dumps(index, ensure_ascii=False))
