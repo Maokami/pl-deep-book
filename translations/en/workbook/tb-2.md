@@ -86,7 +86,7 @@ The log of $x_i$ lists 6 exactly $i$ times. At $i=0$ it is empty by definition, 
 <details>
 <summary>Question</summary>
 
-Consider projection $H(t,r)=(\mathsf{head?}(t),r)$ retaining only the first log marker. A modified bind is said to compute the projection of composition using only the first projected observation and the continuation’s projected observations for each return value. The question is whether this has a counterexample or can be shown impossible to refute. In the same setting, find a counterexample using instead projection $J(t,r)=(d(t),r)$ that retains only the difference between first and last markers. For logs of length 0 or 1 use $d(t)=0$, and otherwise use $d(t)=\text{마지막 표식}-\text{첫 표식}$ with integer subtraction.
+Consider projection $H(t,r)=(\mathsf{head?}(t),r)$ retaining only the first log marker. A modified bind is said to compute the projection of composition using only the first projected observation and the continuation’s projected observations for each return value. The question is whether this has a counterexample or can be shown impossible to refute. In the same setting, find a counterexample using instead projection $J(t,r)=(d(t),r)$ that retains only the difference between first and last markers. For logs of length 0 or 1 use $d(t)=0$, and otherwise use $d(t)=\text{last marker}-\text{first marker}$ with integer subtraction.
 
 </details>
 
@@ -140,7 +140,7 @@ Prove in Lean that binding a failure observation is independent of the continuat
 
 ```lean
 -- theorem exercise6 : ∀ (t : List Nat) (k₁ k₂ : Nat → PLDeep.TB2.Observation), PLDeep.TB2.bindObs (t, none) k₁ = PLDeep.TB2.bindObs (t, none) k₂
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -172,7 +172,7 @@ Prove in Lean that two big-step derivations for the same program yield the same 
 
 ```lean
 -- theorem exercise7 : ∀ (p : PLDeep.TB2.Prog) (o₁ o₂ : PLDeep.TB2.Observation), PLDeep.TB2.Eval p o₁ → PLDeep.TB2.Eval p o₂ → o₁ = o₂
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -204,7 +204,7 @@ In Lean, prove an inversion theorem removing one output prefixed to a tail progr
 
 ```lean
 -- theorem exercise8 : ∀ (a : Nat) (p : PLDeep.TB2.Prog) (t : List Nat) (r : Option Nat), PLDeep.TB2.Eval (PLDeep.TB2.Prog.emit a p) (a :: t, r) → PLDeep.TB2.Eval p (t, r)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>

@@ -140,7 +140,7 @@ Prove in Lean that adding a single delay only to the right computation preserves
 
 ```lean
 -- theorem exercise6 : ∀ {n : Nat} {l r : PLDeep.TB1.Delay}, PLDeep.TB1.Approx n l r → PLDeep.TB1.Approx n l (PLDeep.TB1.Delay.tick r)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -172,7 +172,7 @@ Prove in Lean that removing a single left delay and decreasing the index by 1 pr
 
 ```lean
 -- theorem exercise7 : ∀ {n : Nat} {l r : PLDeep.TB1.Delay}, PLDeep.TB1.Approx (n + 1) (PLDeep.TB1.Delay.tick l) r → PLDeep.TB1.Approx n l r
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -204,7 +204,7 @@ Assume Eₙ(l,m), Eₙ(m,r), and that every termination length of m is less than
 
 ```lean
 -- theorem exercise8 : ∀ {n : Nat} {l m r : PLDeep.TB1.Delay}, PLDeep.TB1.Approx n l m → PLDeep.TB1.Approx n m r → (∀ j v, PLDeep.TB1.Returns m j v → j < n) → PLDeep.TB1.Approx n l r
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>

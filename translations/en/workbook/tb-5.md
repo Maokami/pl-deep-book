@@ -140,7 +140,7 @@ In Lean, prove that executing `push 4; push 9; sub` in any environment and from 
 
 ```lean
 -- theorem exercise6 : ∀ (ρ : PLDeep.TB3.Env) (s : PLDeep.TB3.Stack), PLDeep.TB5.run ρ [.push 4, .push 9, .sub] s = some (0 :: s)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -172,7 +172,7 @@ Prove in Lean that any two target codes accepted for the same source have equal 
 
 ```lean
 -- theorem exercise7 : ∀ (e : PLDeep.TB3.Expr) (c d : List PLDeep.TB3.Instr) (ρ : PLDeep.TB3.Env), PLDeep.TB5.validate e c = true → PLDeep.TB5.validate e d = true → PLDeep.TB5.run ρ c [] = PLDeep.TB5.run ρ d []
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -204,7 +204,7 @@ Suppose symbolic execution of two codes agrees from a common initial symbolic st
 
 ```lean
 -- theorem exercise8 : ∀ (ρ : PLDeep.TB3.Env) (c d : List PLDeep.TB3.Instr) (s : List PLDeep.TB3.Expr), PLDeep.TB5.symbolic c s = PLDeep.TB5.symbolic d s → PLDeep.TB5.run ρ c (List.map (PLDeep.TB3.eval ρ) s) = PLDeep.TB5.run ρ d (List.map (PLDeep.TB3.eval ρ) s)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>

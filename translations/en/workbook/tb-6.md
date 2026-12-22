@@ -140,7 +140,7 @@ In Lean, prove that executing sub with left operand 0 and arbitrary right operan
 
 ```lean
 -- theorem exercise6 : ∀ (ρ : PLDeep.TB3.Env) (x : Nat) (k : List PLDeep.TB3.Instr) (s : PLDeep.TB3.Stack), PLDeep.TB5.run ρ (PLDeep.TB3.Instr.sub :: k) (x :: 0 :: s) = PLDeep.TB5.run ρ k (0 :: s)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -172,7 +172,7 @@ Execute the compiled results of two expressions in sequence, without forming a d
 
 ```lean
 -- theorem exercise7 : ∀ (ρ : PLDeep.TB3.Env) (l r : PLDeep.TB3.Expr) (k : List PLDeep.TB3.Instr) (s : PLDeep.TB3.Stack), PLDeep.TB5.run ρ (PLDeep.TB3.compile l ++ (PLDeep.TB3.compile r ++ k)) s = PLDeep.TB5.run ρ k (PLDeep.TB3.eval ρ r :: PLDeep.TB3.eval ρ l :: s)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -204,7 +204,7 @@ Two finite target paths start at the same state a and both reach empty code. Pro
 
 ```lean
 -- theorem exercise8 : ∀ (ρ : PLDeep.TB3.Env) (a : List PLDeep.TB3.Instr × PLDeep.TB3.Stack) (t u : PLDeep.TB3.Stack), PLDeep.TB3.Star (PLDeep.TB3.Target ρ) a ([], t) → PLDeep.TB3.Star (PLDeep.TB3.Target ρ) a ([], u) → t = u
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>

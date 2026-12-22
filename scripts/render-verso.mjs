@@ -125,6 +125,33 @@ const pages = [
 const bySource = new Map(pages.map(page => [page.folder + '/' + page.id + '.md', page.path]));
 const manifest = JSON.parse(await readFile(join(root, 'translations/manifest.json'), 'utf8'));
 const digest = value => createHash('sha256').update(value).digest('hex');
+const koreanTextExceptions = {
+  // List exact code lines and proper names here only when they must stay in Korean.
+  codeLines: [],
+  properNames: [],
+};
+
+function checkEnglish(source, file) {
+  let glossary = false;
+  let fence = false;
+  for (const [index, line] of source.split('\n').entries()) {
+    const trimmed = line.trim();
+    if (/^```/.test(trimmed)) {
+      fence = !fence;
+      glossary = false;
+      continue;
+    }
+    if (!fence && /^\|\s*Korean\s*\|\s*English\s*\|\s*Meaning\s*\|$/.test(trimmed)) glossary = true;
+    else if (!trimmed.startsWith('|')) glossary = false;
+    if (!fence && /^<a id="[\p{L}\p{N}_-]+"><\/a>$/u.test(trimmed)) continue;
+    if (fence && koreanTextExceptions.codeLines.includes(trimmed)) continue;
+    let readable = glossary ? trimmed.replace(/^\|[^|]*\|/, '') : trimmed;
+    for (const properName of koreanTextExceptions.properNames) readable = readable.replaceAll(properName, '');
+    if (/\p{Script=Hangul}/u.test(readable)) {
+      throw new Error(`Untranslated Korean text: translations/en/${file}:${index + 1}`);
+    }
+  }
+}
 const build = join(root, 'verso');
 const fragments = join(build, '.fragments');
 await mkdir(fragments, { recursive: true });
@@ -142,6 +169,7 @@ for (const page of pages) {
   if (digest(page.source) !== translation.ko) throw new Error('Source translation drift: ' + file);
   page.english = await readFile(join(root, 'translations/en', file), 'utf8');
   if (digest(page.english) !== translation.en) throw new Error('English translation drift: ' + file);
+  checkEnglish(page.english, file);
   delete manifest[file];
 }
 if (Object.keys(manifest).length) throw new Error('Unknown sources: ' + Object.keys(manifest));

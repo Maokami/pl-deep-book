@@ -140,7 +140,7 @@ In an arbitrary state model, prove in Lean that if the initial state’s first o
 
 ```lean
 -- theorem exercise6 : ∀ (S : Type) (step : S → PLDeep.TB4.View S) (s : S) (v n : Nat), step s = PLDeep.TB4.View.ret v → PLDeep.TB4.observe step (n + 1) s = PLDeep.TB4.Prefix.ret v
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -172,7 +172,7 @@ For two models with different state types, prove in Lean that equality of depth-
 
 ```lean
 -- theorem exercise7 : ∀ (S T : Type) (f : S → PLDeep.TB4.View S) (g : T → PLDeep.TB4.View T) (s : S) (t : T), PLDeep.TB4.observe f 2 s = PLDeep.TB4.observe g 2 t → PLDeep.TB4.observe f 1 s = PLDeep.TB4.observe g 1 t
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -204,7 +204,7 @@ Prove in Lean that truncating any prefix p twice at the same budget n gives the 
 
 ```lean
 -- theorem exercise8 : ∀ (n : Nat) (p : PLDeep.TB4.Prefix), PLDeep.TB4.truncate n (PLDeep.TB4.truncate n p) = PLDeep.TB4.truncate n p
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>

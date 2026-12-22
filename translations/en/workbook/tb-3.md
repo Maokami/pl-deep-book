@@ -140,7 +140,7 @@ For arbitrary environment and stack tail, prove a target path for one sub instru
 
 ```lean
 -- theorem exercise6 : ∀ (ρ : PLDeep.TB3.Env) (cs : List PLDeep.TB3.Instr) (l r : Nat) (s : PLDeep.TB3.Stack), PLDeep.TB3.Star (PLDeep.TB3.Target ρ) (PLDeep.TB3.Instr.sub :: cs, r :: l :: s) (cs, (l - r) :: s)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -172,7 +172,7 @@ Prove that every finite target path beginning at final state ([],s) ends at that
 
 ```lean
 -- theorem exercise7 : ∀ (ρ : PLDeep.TB3.Env) (s : PLDeep.TB3.Stack) (q : List PLDeep.TB3.Instr × PLDeep.TB3.Stack), PLDeep.TB3.Star (PLDeep.TB3.Target ρ) ([], s) q → q = ([], s)
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
@@ -204,7 +204,7 @@ For arbitrary task lists a,b, prove that lowering their concatenation equals con
 
 ```lean
 -- theorem exercise8 : ∀ (a b : List PLDeep.TB3.Work), PLDeep.TB3.lower (a ++ b) = PLDeep.TB3.lower a ++ PLDeep.TB3.lower b
--- 증명 빈칸. 위 정리의 증명항을 작성한다.
+-- Proof exercise: supply a proof term for the theorem above.
 ```
 
 </details>
