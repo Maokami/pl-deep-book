@@ -1,0 +1,11 @@
+{
+  "chapter_count": 43,
+  "code_owner": "@Maokami",
+  "default_branch": "main",
+  "lean_module": "DeepBook",
+  "learner_first_sheet": "PLDeep/Labs/Twice.lean",
+  "learner_project": "lean",
+  "profile": "verso-translated",
+  "repository": "Maokami/pl-deep-book",
+  "schema_version": 1
+}

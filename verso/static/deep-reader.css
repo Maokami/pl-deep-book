@@ -1,0 +1,13 @@
+html[data-deep-theme="dark"] { color-scheme: dark; }
+html[data-deep-theme="dark"] body,
+html[data-deep-theme="dark"] main,
+html[data-deep-theme="dark"] #toc { background: #192125; color: #e4eeee; }
+html[data-deep-theme="dark"] :is(main, #toc) a { color: #a8dfc8; }
+.deep-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-block: .7rem; }
+.deep-controls button, .deep-search input { font: inherit; }
+.deep-search { display: flex; gap: .5rem; flex-wrap: wrap; }
+.deep-search input { max-inline-size: 100%; }
+#deep-search-results:empty { display: none; }
+.display-math { overflow: auto; margin-block: 1rem; }
+.translation-note { border-inline-start: .2rem solid currentColor; padding-inline-start: .7rem; }
+main textarea { display: block; box-sizing: border-box; width: 100%; }

@@ -1,0 +1,203 @@
+{
+  "name": "PLDeep (Lean v4.36.0)",
+  "hidden": false,
+  "default": false,
+  "examples": [
+    {
+      "file": "PLDeep/Labs/Twice.lean",
+      "name": "Twice"
+    },
+    {
+      "file": "PLDeep/Labs/Index.lean",
+      "name": "Index"
+    },
+    {
+      "file": "PLDeep/Labs/Bag.lean",
+      "name": "Bag"
+    },
+    {
+      "file": "PLDeep/Labs/ScopeLab.lean",
+      "name": "ScopeLab"
+    },
+    {
+      "file": "PLDeep/Labs/OwnershipLab.lean",
+      "name": "OwnershipLab"
+    },
+    {
+      "file": "PLDeep/Labs/FinalLab.lean",
+      "name": "FinalLab"
+    },
+    {
+      "file": "PLDeep/M2_1.lean",
+      "name": "M2_1"
+    },
+    {
+      "file": "PLDeep/M2_2.lean",
+      "name": "M2_2"
+    },
+    {
+      "file": "PLDeep/M2_3.lean",
+      "name": "M2_3"
+    },
+    {
+      "file": "PLDeep/M2_4.lean",
+      "name": "M2_4"
+    },
+    {
+      "file": "PLDeep/M3_1.lean",
+      "name": "M3_1"
+    },
+    {
+      "file": "PLDeep/M3_2.lean",
+      "name": "M3_2"
+    },
+    {
+      "file": "PLDeep/M3_3.lean",
+      "name": "M3_3"
+    },
+    {
+      "file": "PLDeep/M3_4.lean",
+      "name": "M3_4"
+    },
+    {
+      "file": "PLDeep/M3_5.lean",
+      "name": "M3_5"
+    },
+    {
+      "file": "PLDeep/M3_6.lean",
+      "name": "M3_6"
+    },
+    {
+      "file": "PLDeep/M4_1.lean",
+      "name": "M4_1"
+    },
+    {
+      "file": "PLDeep/M4_2.lean",
+      "name": "M4_2"
+    },
+    {
+      "file": "PLDeep/M4_3.lean",
+      "name": "M4_3"
+    },
+    {
+      "file": "PLDeep/M4_4.lean",
+      "name": "M4_4"
+    },
+    {
+      "file": "PLDeep/M4_5.lean",
+      "name": "M4_5"
+    },
+    {
+      "file": "PLDeep/M5_1.lean",
+      "name": "M5_1"
+    },
+    {
+      "file": "PLDeep/M5_2.lean",
+      "name": "M5_2"
+    },
+    {
+      "file": "PLDeep/M5_3.lean",
+      "name": "M5_3"
+    },
+    {
+      "file": "PLDeep/M5_4.lean",
+      "name": "M5_4"
+    },
+    {
+      "file": "PLDeep/M5_5.lean",
+      "name": "M5_5"
+    },
+    {
+      "file": "PLDeep/M5_6.lean",
+      "name": "M5_6"
+    },
+    {
+      "file": "PLDeep/M6_1.lean",
+      "name": "M6_1"
+    },
+    {
+      "file": "PLDeep/M6_2.lean",
+      "name": "M6_2"
+    },
+    {
+      "file": "PLDeep/M6_3.lean",
+      "name": "M6_3"
+    },
+    {
+      "file": "PLDeep/M7_1.lean",
+      "name": "M7_1"
+    },
+    {
+      "file": "PLDeep/M7_2.lean",
+      "name": "M7_2"
+    },
+    {
+      "file": "PLDeep/M7_3.lean",
+      "name": "M7_3"
+    },
+    {
+      "file": "PLDeep/M8_1.lean",
+      "name": "M8_1"
+    },
+    {
+      "file": "PLDeep/M8_2.lean",
+      "name": "M8_2"
+    },
+    {
+      "file": "PLDeep/TB1.lean",
+      "name": "TB1"
+    },
+    {
+      "file": "PLDeep/TB2.lean",
+      "name": "TB2"
+    },
+    {
+      "file": "PLDeep/TB3.lean",
+      "name": "TB3"
+    },
+    {
+      "file": "PLDeep/TB4.lean",
+      "name": "TB4"
+    },
+    {
+      "file": "PLDeep/TB5.lean",
+      "name": "TB5"
+    },
+    {
+      "file": "PLDeep/TB6.lean",
+      "name": "TB6"
+    },
+    {
+      "file": "PLDeep/W01.lean",
+      "name": "W01"
+    },
+    {
+      "file": "PLDeep/W02.lean",
+      "name": "W02"
+    },
+    {
+      "file": "PLDeep/W03.lean",
+      "name": "W03"
+    },
+    {
+      "file": "PLDeep/W04.lean",
+      "name": "W04"
+    },
+    {
+      "file": "PLDeep/W05.lean",
+      "name": "W05"
+    },
+    {
+      "file": "PLDeep/W06.lean",
+      "name": "W06"
+    },
+    {
+      "file": "PLDeep/W07.lean",
+      "name": "W07"
+    },
+    {
+      "file": "PLDeep/W08.lean",
+      "name": "W08"
+    }
+  ]
+}

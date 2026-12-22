@@ -1,0 +1,43 @@
+name: Verify textbook
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      upload_pages:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Textbook verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 scripts/pages_lean.py toolchain
+      - run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: python3 scripts/pages_lean.py materialize
+      - run: python3 -IB .github/check_template_drift.py --strict
+      - run: bash scripts/check-lean.sh
+      - name: Check the published Lean project
+        env:
+          HOSTED_EDITOR: ${{ vars.LEAN_PLAYGROUND_URL }}
+        run: |
+          if [ -n "$HOSTED_EDITOR" ] && curl -fsS --max-time 10 "${HOSTED_EDITOR%/}/api/projects" |
+              jq -e 'any(.[]; .folder == "PLDeep")' >/dev/null; then
+            printf 'LEAN_PLAYGROUND_URL=%s\n' "$HOSTED_EDITOR" >> "$GITHUB_ENV"
+          fi
+      - run: python3 verso/build_site.py
+        env:
+          LEAN_PLAYGROUND_PROJECT: PLDeep
+      - run: python3 scripts/check-publication.py
+      - if: inputs.upload_pages
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: verso/site/html-multi

@@ -1,0 +1,13 @@
+name = "deepBook"
+defaultTargets = ["DeepBook"]
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "DeepBook"
+
+[[lean_lib]]
+name = "DeepBookEn"

@@ -1,0 +1,92 @@
+{
+  "files": {
+    ".copier-answers.yml": {
+      "mode": "100644",
+      "sha256": "9fb1b21eb1124d9caf625f0d758811cd3287f7dd5eb7399541a126d45524b8d4"
+    },
+    ".devcontainer/author/devcontainer.json": {
+      "mode": "100644",
+      "sha256": "033ce96a16f48f638ab1b09b95d028695a996206d0c8aed6b7373b98f2b08343"
+    },
+    ".devcontainer/devcontainer.json": {
+      "mode": "100644",
+      "sha256": "b098bd8771809f95a38b0c44d3c54ac0d2b5e391d2a4e453b966a921cc69dd04"
+    },
+    ".devcontainer/setup.sh": {
+      "mode": "100644",
+      "sha256": "b2cb788ec33a88eeaa8685e4e6a432887602ef2765addaeaef56743cdf5898df"
+    },
+    ".github/CODEOWNERS": {
+      "mode": "100644",
+      "sha256": "b9f5c868cfe60e073c9a576618bcb9fa01fd9ba5ec00199b35193d846dc656b8"
+    },
+    ".github/ISSUE_TEMPLATE/correction.md": {
+      "mode": "100644",
+      "sha256": "d0a79b56f68a696c0fb2348efe074cc0be297a5d54cfcd01683c443a9fff8492"
+    },
+    ".github/ISSUE_TEMPLATE/question.md": {
+      "mode": "100644",
+      "sha256": "cd18b8e7c1e2902b75ff246f315a278234f5d5f13f661eae7804658243064521"
+    },
+    ".github/book.json": {
+      "mode": "100644",
+      "sha256": "e772ae18e77aafeedfcf506e4d4aebbaec3e4f868b84c0013ab87bb679c5c153"
+    },
+    ".github/check_template_drift.py": {
+      "mode": "100644",
+      "sha256": "c003a32406cf28a69227154f4b4ec36e3e545008f4edec1e303073c0fa78eaad"
+    },
+    ".github/pull_request_template.md": {
+      "mode": "100644",
+      "sha256": "a8221f00789e62d379935ea203891946c63c8542904de83ab388bb67f4f611c0"
+    },
+    "verso/lean-playground.json": {
+      "mode": "100644",
+      "sha256": "58565c96c1117cd024887641e2cf214b77873d6caeadb7cbc9ac9854f6c69937"
+    },
+    "verso/lean_playground.py": {
+      "mode": "100644",
+      "sha256": "649c06f5e279946390efa553e778335297457eeb89da0fb7d4180ef5ff2d71ba"
+    },
+    "verso/lean_sources_ui.py": {
+      "mode": "100644",
+      "sha256": "3e7ed4f3a65058cf82d08da46a2fc17410f5bc3896433772580c04ed7cc7de8f"
+    },
+    "verso/polish.py": {
+      "mode": "100644",
+      "sha256": "bb7249668a8c4b14bd3de7863d75559b1475f9530225c0352cd75858dd68a362"
+    },
+    "verso/static/lean-playground.css": {
+      "mode": "100644",
+      "sha256": "b656175801f035fc2b077ef8847e19eace04731d7646b1e5565ac45a56978b58"
+    },
+    "verso/static/lean-playground.js": {
+      "mode": "100644",
+      "sha256": "2ed13713a51f2c561f018f82f30360645011f74d89d7c4878fcdf131d4718275"
+    },
+    "verso/static/textbook-ui.css": {
+      "mode": "100644",
+      "sha256": "e7f7942df69eccf140ca287309f6ea7eb113b124a730bd800f3f6e8a494a7655"
+    },
+    "verso/static/workbook-drafts.mjs": {
+      "mode": "100644",
+      "sha256": "adb3d063d1d7266f841c6445f04329a582222def0c985046fc12edc0e3153ccb"
+    },
+    "verso/static/workbook-views.css": {
+      "mode": "100644",
+      "sha256": "9788db2f79c207ff156e1f2b94e2dc7c2de19dafb016a4deb7ac80ec38accc6d"
+    },
+    "verso/static/workbook-views.mjs": {
+      "mode": "100644",
+      "sha256": "2436fba5517745903b9b5a62d8163995737197a56d0fee665d0fc136b63f836c"
+    },
+    "verso/static/workbook.html": {
+      "mode": "100644",
+      "sha256": "553f4a28dcb00b32de119dbd91d5b990bf05ad985fc01fbf28cd611eac34ba36"
+    }
+  },
+  "profile": "verso-translated",
+  "schema_version": 1,
+  "template_commit": "2040c8396447952e472526e1df0359ccec9fc1bd",
+  "template_tag": "v0.7.1-6-g2040c83"
+}

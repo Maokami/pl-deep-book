@@ -1,0 +1,9 @@
+Copyright © 2026 the authors of 《프로그램을 읽는 수학》.
+
+All rights reserved. The authors make the textbook available to read and
+the accompanying exercises available to run and adapt for personal study.
+Redistribution requires separate permission from the relevant rights holder.
+
+Third-party components retain their own license terms. The Marked and KaTeX
+build dependencies carry the terms in scripts/vendor/. Verso dependencies are
+identified in verso/lake-manifest.json and carry their upstream terms.

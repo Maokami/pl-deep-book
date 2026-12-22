@@ -1,0 +1,8 @@
+name = "PLDeep"
+version = "0.1.0"
+defaultTargets = ["PLDeep"]
+
+[[lean_lib]]
+name = "PLDeep"
+roots = ["PLDeep", "PLDeep.Workbook"]
+globs = ["PLDeep", "PLDeep.+"]

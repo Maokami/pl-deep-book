@@ -1,0 +1,8 @@
+.lake/
+__pycache__/
+/verso/site/
+/verso/DeepBook/
+/verso/DeepBook.lean
+/verso/DeepBookEn/
+/verso/DeepBookEn.lean
+/verso/.fragments/
