@@ -184,8 +184,11 @@ def build():
                 html = html.replace("</head>", f'<meta name="book-source-commit" content="{revision}"></head>', 1)
                 html = add_reader_tools(html, path, english, path in translated, previous, following, revision)
                 label = "Third-party notices" if english else "제3자 라이선스 고지"
-                footer = (f'<footer class="license-notice"><a href="static/THIRD-PARTY-NOTICES.txt">'
-                          f'{label}</a></footer>')
+                types = "Text: CC BY 4.0 · Code: Apache-2.0" if english else "글 CC BY 4.0 · 코드 Apache-2.0"
+                details = "License details" if english else "라이선스 안내"
+                footer = (f'<footer class="license-notice"><p>{types} · '
+                          f'<a href="static/THIRD-PARTY-NOTICES.txt">{label}</a> · '
+                          f'<a href="{REPO}/blob/main/README.md#라이선스">{details}</a></p></footer>')
                 html = html.replace("</main>", footer + "</main>", 1)
                 if english:
                     html = re.sub(r'href="([\w-]+)/', lambda match:

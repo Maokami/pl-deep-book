@@ -37,6 +37,7 @@ jobs:
         env:
           LEAN_PLAYGROUND_PROJECT: PLDeep
       - run: python3 scripts/check-publication.py
+      - run: python3 verso/check_licenses.py
       - if: inputs.upload_pages
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
