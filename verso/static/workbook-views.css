@@ -45,7 +45,7 @@
   .workbook-launch > button { grid-column: 1 / -1; justify-self: start; }
 }
 
-@media screen and (prefers-color-scheme: dark) {
+@media screen {
   :where(html[data-textbook-dark]) .workbook-launch > a,
   :where(html[data-textbook-dark]) .workbook-launch > :focus-visible {
     color: #b5e9d7;

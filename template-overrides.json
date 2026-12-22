@@ -1,0 +1,20 @@
+{
+  "entries": {
+    "verso/static/lean-playground.css": {
+      "base_sha256": "b656175801f035fc2b077ef8847e19eace04731d7646b1e5565ac45a56978b58",
+      "local_sha256": "a96796fd2b326c795cd3992099cc7e831d777eb28ad1266efab7b39add674e46",
+      "reason": "Honor the reader theme selector independently of operating-system color preference."
+    },
+    "verso/static/textbook-ui.css": {
+      "base_sha256": "fa5285eba6846954b446e820e6154d9a650eeba60ed41c8d9d394de88ecebbb9",
+      "local_sha256": "bb46e14a9ccb17f7a2067a28142c59993c8626b220274d5bba47a46df578d3ef",
+      "reason": "Honor the reader theme selector independently of operating-system color preference."
+    },
+    "verso/static/workbook-views.css": {
+      "base_sha256": "9788db2f79c207ff156e1f2b94e2dc7c2de19dafb016a4deb7ac80ec38accc6d",
+      "local_sha256": "a6bc20097d8fe839ee315e430c5b716a7b78cb6ad71ca9baab354de3ab435adf",
+      "reason": "Honor the reader theme selector independently of operating-system color preference."
+    }
+  },
+  "schema_version": 1
+}

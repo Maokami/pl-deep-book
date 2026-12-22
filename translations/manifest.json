@@ -1,4 +1,152 @@
 {
+  "content/00-intro.md": {
+    "en": "eddefc38bdfce7f4ea2bbee31ccc8b2352eabf08df44fe98063290cc0937fa3a",
+    "ko": "84911d38c9c1c2aeee0a0a40f7b76b16b63d9b3068fbe3ee1e59590db79f59e9"
+  },
+  "content/glossary.md": {
+    "en": "4883082e5024938133768cdc523013ba2eb964666699a75d859ba4389e7607aa",
+    "ko": "505dce579cff036e5d87b01a860740753a9e0856b74a1fd4e070d68c1221c73b"
+  },
+  "content/m2-1.md": {
+    "en": "f52fb2dd8a8a0c4404c7d867ee4723c3c5d572d40c03a184a20b629da41532a8",
+    "ko": "1417e395fec145e0d920cb45be5045f0689f94eaffc8e6409a4c2a333694c644"
+  },
+  "content/m2-2.md": {
+    "en": "be595502142123ecc7f3f5f782a12325fb149aaa7d76c2a9e9e3392feb66a8b8",
+    "ko": "d5cd0d0a634f135edf97a143075413476e3bd0e552030326ef043cbe333292a6"
+  },
+  "content/m2-3.md": {
+    "en": "ed03b25c954ee81b4fde8d94e7f94ee81b2918a8f11f9fc14fc1f6e59d7ec21a",
+    "ko": "0060996a36a5e8b8cdfb06314c9f2ce133f81d533495263c5c7369b8d32a483d"
+  },
+  "content/m2-4.md": {
+    "en": "355f6a288bf33305ddcc9794fbdccee3d6e8ea554bbee7bcced086a50f1ab8e0",
+    "ko": "1863c56477159da55102d5a7f14beafc0c309100857edd169810551186c51687"
+  },
+  "content/m3-1.md": {
+    "en": "42c4c1101d4517d7e8c76333c23bd17c65ed62ef30b33ff78980192bc05b16b8",
+    "ko": "d80a5edd4a00ed6ac3127b356e235b106d964722db3d869a50a9be239d470204"
+  },
+  "content/m3-2.md": {
+    "en": "301bb9a2c69f955cea5b59227bc7c0a29774654325266ad4a770e214ba6c3968",
+    "ko": "cda594e1d3e3b594c06b6fbb4df968923c7e697276a0779729954f49ef659e9b"
+  },
+  "content/m3-3.md": {
+    "en": "4cc6dd86cbd7c505bcb3c349920aca18fe6ef3255a1be06532fcda239b155150",
+    "ko": "f931643c5fd5c3f5e389752a015a2c9557ce7d706ee9a2366d0fa4a885240c0a"
+  },
+  "content/m3-4.md": {
+    "en": "32e970d59108256fe1ec8d85bbb85d58356c3b34bb43218f2954f20a8f324d25",
+    "ko": "5d4ddfa94b78673a5e9f7117683cd6b2eac46b41833e22c65cf4241bd714320c"
+  },
+  "content/m3-5.md": {
+    "en": "dd86569262a8c176443403a7ddf36e305614e6da3c11df5867704160b71e5b87",
+    "ko": "301988d611c6cc6ddd9c18e22da9c806dc3f28d16831179c4e0b5c73fe8aa5e9"
+  },
+  "content/m3-6.md": {
+    "en": "9a3519dbb4950e8096368023f6deffe32051aa68533e7403939d5f244da28b98",
+    "ko": "7f44019ab7b534fb65c4bd275bb338294e84dbe6d9ccfb7e44374833aa1607cd"
+  },
+  "content/m4-1.md": {
+    "en": "5bbd62e9f157546926de02051be3a359e145b6ce71f8b79f01272e4abab263b3",
+    "ko": "5c35ba7ec11a81e94469714da76a927c16506962934ebd834641be3136c0864d"
+  },
+  "content/m4-2.md": {
+    "en": "98e80935fd762e810be4edc87d4af29c1732a8c515772911d3e711da8668fbe0",
+    "ko": "a9cf3283bc2856dc09581d5e3ca67e7354e81be320cb2294bdcc1f5a57e53a52"
+  },
+  "content/m4-3.md": {
+    "en": "8185d9b5ef85833be80d502eec8fd2f394496ab2e56e59e0d743e4ab0cd0df79",
+    "ko": "d4c69278a977e75ae5f2fdba8516cdf2434885e9d99060e61e594c058a476870"
+  },
+  "content/m4-4.md": {
+    "en": "ea0a20ae6f195566291a0bf09d4efc3b7c0a64b55be36b3e389272c341b0fa41",
+    "ko": "32069051cc3d8b741a57047789b5a21c0955b3c38af8a89e9bee566e56e1ffc4"
+  },
+  "content/m4-5.md": {
+    "en": "f67e1d37009b288e85628b75aca0817947d5cb19fab80d1b2681c1fae2b0b2e8",
+    "ko": "36f87cc9423eacd48405c406c4cff7b9a9fd742704b8c1de09b24e8eeab7ec84"
+  },
+  "content/m5-1.md": {
+    "en": "e9c59b2ab65e377272fcef04236247195e9637264dc953718e503e1b6e7086e2",
+    "ko": "0afb2fc33d609ea1ba1bb1b3efc2cba0d23b1e46fd0162979a1f1d0f9c4a96d0"
+  },
+  "content/m5-2.md": {
+    "en": "ce007079af9069a6a82852508ab1321ff4a8c61ba66f866fc48f2c0540aa92b2",
+    "ko": "2e056c4038499157523aa99d93e2ae6fb642dfbd3860a59dbb43e2e1d8ea161b"
+  },
+  "content/m5-3.md": {
+    "en": "6e4822d38aa9c037825d0318ab563558ff3a58ef4014d557fb2791bfd1e15a03",
+    "ko": "7ed428313b5a2a23b2f63d4d535b0d0a007520f5eead3575dd76e5de3a74dbaa"
+  },
+  "content/m5-4.md": {
+    "en": "017f408f208c3339356cbc1931445e9c8c0a3a073d7397fb06dd4b4dbe47b901",
+    "ko": "fd9628fd908b57525ec1f22b5b0de2e4c4d940b626cc988e801118fbc1c48e7d"
+  },
+  "content/m5-5.md": {
+    "en": "3f22a0de030fb8fa2f03533fd5774d98fc2f697a9ee0d60a65d63b5ffa062f04",
+    "ko": "3f2b5ae2fc5e9bc71b46bc2a6328dd67b5de2e30bb035a05cb87e13f24e9e5b3"
+  },
+  "content/m5-6.md": {
+    "en": "8dcf5bf3765495ac4578cf6044d0ca324996b0f138a3e581015c0dd96453c55c",
+    "ko": "29851e80eeeb14bfeeea323d10707cc5cbc3977237506c905963ddabad1781e0"
+  },
+  "content/m6-1.md": {
+    "en": "bbe7413116d370266c89349a4c852cee8475fda0888d68cdbc578b74c904b525",
+    "ko": "d4394221ef5a6b94f8296966dca16795f1d13519623dcc1afd8cef77754e6c7a"
+  },
+  "content/m6-2.md": {
+    "en": "3884db8b18e390acf9ba79e21730078d02fa41540b665240f0e243afc7e0ce2f",
+    "ko": "d8fab0402a7fdb95672d8929436101afc708e6b1f6b6ef1d6af2883cdd75f9ea"
+  },
+  "content/m6-3.md": {
+    "en": "f8ac97022edc3683b1f814f964aba35e9272d3a5ca8a85307eee8bb079a6d4c9",
+    "ko": "50d7c209cf97dd8e0eed8278c405cbee3f7446529a29f520d59a7fb949b1a90e"
+  },
+  "content/m7-1.md": {
+    "en": "703864da0b76e8d0fa9fb4c94c511d610a68baa9669e00a320e1565a431012e5",
+    "ko": "1b219a790b2353c7248f30d3b5da432ef9b00ec6924431a988a6c49f0f960e66"
+  },
+  "content/m7-2.md": {
+    "en": "dae38ca3762cefbcd5d737a5e32f0950bd1f7707e1cca1349af9ce2629d42a55",
+    "ko": "f85ff6a0a79e90a21306f2214905ef91a128796dbf20989456702659126c6dc9"
+  },
+  "content/m7-3.md": {
+    "en": "e459daef074d07b25908283320661064e34b2cb9bc43b3cf43325bfe81fc45d3",
+    "ko": "067a1ea67724a5e994fbf92463f68514438c6865556b942f132d545fb4710ae5"
+  },
+  "content/m8-1.md": {
+    "en": "0451cd7e077cb16d2a4ebb49c37d93d6d8140051e0e0e4b7b27fb0d703976f57",
+    "ko": "900410e29b9e09e34a2c1f7424f35866229fc1675b8dc4c00425809a863ee326"
+  },
+  "content/m8-2.md": {
+    "en": "980bd547f3076b71793de1b62bb33ba1ac21d24b569de1ea468a3fb7171c8016",
+    "ko": "1811f3277ee6e0e3e839fcd70d682cca17a4820ca7f8e9eaacb767cfbc7a0f78"
+  },
+  "content/tb-1.md": {
+    "en": "26b0235abb3985c1eda3caa3f6fa1e179d2c8b5175a9a3cd71da00cd232e0857",
+    "ko": "39b8371a292ce2ec402b03517dc07d9ea34810ff39fb9ea6849c841bfa2cd879"
+  },
+  "content/tb-2.md": {
+    "en": "d97876199439b7ad50507932c43bcda30ca0c3b166bc1a0c04c71395a54be4af",
+    "ko": "59febc6e8fef5d51f56622247287e14f4d86e14f2d7fa97ccc5b1954a2130a1d"
+  },
+  "content/tb-3.md": {
+    "en": "8faad2133c735214fdf8f5ddb198c2f96212a8d0dd7d13ef2118eaacedb873fe",
+    "ko": "9e9825b9dedf31cff4596fb328330fd5c593b9c9cbe9fc78e845416312fef31a"
+  },
+  "content/tb-4.md": {
+    "en": "bb70e896ac76a21b07149f6275a6f57dff6db5c6e35e37160a9a240f82c55b45",
+    "ko": "45673e8103fd88cc7a98f2991495e736582d14ea438f3d7afae9434fd1a472f5"
+  },
+  "content/tb-5.md": {
+    "en": "c637f1739c6290d29b4bf91399b3ea3c4462167f392ac0f65da82385c82dee7a",
+    "ko": "0b6e86c4973e78173c1b6509cf1d20629aa5466537f09ab24640b6683bbdc800"
+  },
+  "content/tb-6.md": {
+    "en": "e879ca2f6c6b284f56fb02f82302e844c1013a6509263a27369258f9865e04aa",
+    "ko": "19177e6616cbea11e061db030308582fd5e2f56e1a047bda7e472fe62840cf2e"
+  },
   "content/w01.md": {
     "en": "40aa093a060baa512e53502e19084be4b7774d6af23fc1a2f51566a03e7c0f3b",
     "ko": "0c25ee6ac154aa44d56d2806e99d6497219d9a6217216ba44963ed15cff36f69"
@@ -16,7 +164,7 @@
     "ko": "8ac85333a4fdd3008be32bb639768095cea68d79fd432beca011ce667855db45"
   },
   "content/w05.md": {
-    "en": "410901314334e9c347c9ff78d64eacd30b37d7fb0283942115ad461dd040c943",
+    "en": "d92bfb98aa246250e84fd0916ddbf27f24a564aaab7d9f129892947281524adc",
     "ko": "ec29b65d0b4a2cfcdb9068d84be8d0cad98d908e7b3b93dbf0282f37d71ae61f"
   },
   "content/w06.md": {
@@ -30,5 +178,181 @@
   "content/w08.md": {
     "en": "4b572302c7d29957c30e03222a004efc94dad2d4ae117404d96d3e4e294cc1d9",
     "ko": "9129fccd1f1a5e45b76a90a99847a62e208a2bcce9610b1bc1b0a80298c5c6bd"
+  },
+  "study/first-lesson.md": {
+    "en": "60aa8099aed45927b00a70fa2f67fc4ea29ddc5285b23546af7408b2d8130f25",
+    "ko": "df0c359dac8ee06ca8729dd22e0eaea63be679ac747228576ba5813db63b40e0"
+  },
+  "workbook/m2-1.md": {
+    "en": "29350796c7621d9cde12c82560570409ee0ec113a45820075220d9c01436f950",
+    "ko": "688d4c87ef9d3c1c9ee9f7f5986f4075a731adbc08401d20b7fe9f0aef9b8f6b"
+  },
+  "workbook/m2-2.md": {
+    "en": "be668d9eee867ba59354d0d15c403282161d78d29924301650f91d9d0c9bacb6",
+    "ko": "7957f0afe58ff22121c2e2092db7716ea698130167f6584931a8264d3f6f544a"
+  },
+  "workbook/m2-3.md": {
+    "en": "4a6f0bd68e9abd8807c763d34166d802dd0b6daae670e30a249a1c2429602bac",
+    "ko": "5c49855a4903c7ba3735861b15aabe56049a639f2efc460b0d94363e8a0e23d1"
+  },
+  "workbook/m2-4.md": {
+    "en": "f1de569f21878054c4c846e51c4410e3cfa6accac56545a409378b05ac7178cc",
+    "ko": "4c2b5319eb49e7efea89a8a85b54dca57c04263da5f1c8df618ad49831cd8124"
+  },
+  "workbook/m3-1.md": {
+    "en": "2bcde8efab8306fa3499854aaa1a16835f9e817689834527e1127bb1ef1cd322",
+    "ko": "27a2c4a7c276db3fe3be1f8c62cfda9970ddbb758a8bdecf37f88ffba291d573"
+  },
+  "workbook/m3-2.md": {
+    "en": "86ad5629e7b81b96b32bfb86ec95412a6545b5bae14925f186a98b3e6e8fd451",
+    "ko": "3c65ebfd528687a97d5e2d440c5c9e36d198f9837c7bd6b48716c92bcc248f7e"
+  },
+  "workbook/m3-3.md": {
+    "en": "79a43e0f67f8a53a8f80b5a8e2eaaa57b08018fc3600b0486932547fd0503ddc",
+    "ko": "96bd4015c4dee5637e22477048a167efef7cb4a1764541078682b26ae3977293"
+  },
+  "workbook/m3-4.md": {
+    "en": "325feebe5c8a43a927eadf8841c52d1f6debf9e94215958e0cb886e5c1c49b5d",
+    "ko": "0e8c326ba18548d521b6b9567864c23b789a827d8583f9c2e8be5752fc206800"
+  },
+  "workbook/m3-5.md": {
+    "en": "4b7ac1ad64e520e9871cd5bee670db3512912aa51b3b871bf8cc8a85eb3bce61",
+    "ko": "68179d7860e7f9bad1677dd3fd262e420aaa598460b04c8a33af4dcfdb699e73"
+  },
+  "workbook/m3-6.md": {
+    "en": "d8ee4fb1af6bbc04fcd32afe3f8de53a12cec009ffa22d1c9707b01caef2906b",
+    "ko": "e9c4b48cee80bf783fd5622ca4bdcf97930499bd071a4f7876ab9a4e692abcf5"
+  },
+  "workbook/m4-1.md": {
+    "en": "9fe1afe25f67475318ae40b33c1107307efcb3dd8133419fba253f50a55370c7",
+    "ko": "740d563abd84172037f18bfd033086a677bb7c1a23695cfabe88b4b1008a8d6c"
+  },
+  "workbook/m4-2.md": {
+    "en": "b6cfb93415fb084b06a4b387e531c356b69c6cbe9115b82d6bd5691d6316cceb",
+    "ko": "2de2df5c51f300a073f9528d8c25d85881664c2b5acd317b181b93a360faebf4"
+  },
+  "workbook/m4-3.md": {
+    "en": "4f48873bc58c3f0f387892f7fbe7e3e1cc35eb02e79732ec285619623500e094",
+    "ko": "b27619993064ad42e5dcc4669516e5ea50d197a107fbf13de7b85807666e846d"
+  },
+  "workbook/m4-4.md": {
+    "en": "1dee04a379703835ed950e4c33a25e79155b2ed97bb73002c5e11747e2ed8526",
+    "ko": "8efc525efdd50bfe18295c6547ff2aef0fb887ea61f8bb36a1919ca3c7fb04f3"
+  },
+  "workbook/m4-5.md": {
+    "en": "82382a5923ff9b8ef5a9550b1b27eb49ca5a391fe3f750979173c71c298f3912",
+    "ko": "a6e3ba5ba02829e0167ba3f7ac5f8f8a3081405fc35538f535a3061c09ef91d3"
+  },
+  "workbook/m5-1.md": {
+    "en": "d8fe7434309e09a2f839da8363ed3dd2805993053c4975b05fd593f0b7e81513",
+    "ko": "057aceea294fd36560874bd726ca937b1de213806624d93877f58084cfc983f3"
+  },
+  "workbook/m5-2.md": {
+    "en": "76c2ab0ffbd5eab0d15a5da2c225aecc247d93c80dd5cd666e2fa4627a38a724",
+    "ko": "ae12f0f41f9af5f4c04be9b34a6383c768181c07e449c699608efe49363c9674"
+  },
+  "workbook/m5-3.md": {
+    "en": "c599f43eb44382c7583546876dd5f626f280866880dc53377310424dc69414ec",
+    "ko": "7d77820a34510b581acededdcb2d8b9082b3ff7009d1cf6faf8124d90d3c2b2f"
+  },
+  "workbook/m5-4.md": {
+    "en": "740550127219e705ce7179cb17de118850a424ced400212fb7c97d6866154bed",
+    "ko": "330b9099e68a2785d12c679b3c049e1a6e66ae07d4da910008abbc68878a1d21"
+  },
+  "workbook/m5-5.md": {
+    "en": "ec550fbf95acd9f0d969de7bc7bacb7293ae99484ff5b735913ddcc6c02edb14",
+    "ko": "0a48da028cd2fdb8ad37b69c20716b649bc43ab364b918503ac43eff09710ae9"
+  },
+  "workbook/m5-6.md": {
+    "en": "a4f8da557ccef299939332e200e62efbdfe2ddb398cd0b7f440051c37168a189",
+    "ko": "87fdf59d76fde3dc176a2b8736b87543a83de49378ab2a1abd7b7b28bdc7e4a2"
+  },
+  "workbook/m6-1.md": {
+    "en": "9aa22acc1e0cbe2c47660449d0b3fdb36d04234994201b7a9516e78b79296c79",
+    "ko": "ab36ccf51b8288c4b669598e0ff21bf6cf00f094158380fb5316fc90a8c1e4a0"
+  },
+  "workbook/m6-2.md": {
+    "en": "0690138721a7016c07db7ad37f4a8d56e59dbc27cfb076f3c5f3db04e67177de",
+    "ko": "f9176a2d7cbb20207e3b538feccfe0519efcdb7b2a4da390dd6f40b7cf2f4fef"
+  },
+  "workbook/m6-3.md": {
+    "en": "0468b259be85700c6cc0ea0c5cb1482cf2561a2a9603ec7f190f348c4be48a2a",
+    "ko": "39b3c0907da0436713df6665dde1aa81684f799ebfef2f7f1133255437ea5617"
+  },
+  "workbook/m7-1.md": {
+    "en": "59754a9b8c08ff8a88b90003802fc607aa0af3bbd13a4b65c0859eec60f000a1",
+    "ko": "6cc10778e3ca2ca8de99afbcc3115495db9a02ba8a2961e28d9dcdf61be47237"
+  },
+  "workbook/m7-2.md": {
+    "en": "0ebc4f06ab0be1be3b6312ae710afc7fdfef47e866ffc5505f00597c83ee7cae",
+    "ko": "5cb9e2b343b69090408457ebb245c4d36716bd5e7ebe11e347271650b00be05e"
+  },
+  "workbook/m7-3.md": {
+    "en": "f1cb8943647779e9e7caaf2919d28c698fcf272555ca6439a360fc873c967996",
+    "ko": "d81bc6f6d41f435ccd0305a9ec31f301b487e75755bc67b01bf9decbbbace541"
+  },
+  "workbook/m8-1.md": {
+    "en": "e70742e7855e7ad21998db26cb49260ffe9f2cf93dad0412243827df90277393",
+    "ko": "cb75f76bd82b3094d5c90cbf508a9a54427798adfa534f63697e0ab02f47bab9"
+  },
+  "workbook/m8-2.md": {
+    "en": "431e799e95896333e3c27330dd73ceb09536512b6c8adf217eff0e75ce59cbc5",
+    "ko": "2e66db1dd16cad8104e5b92a5e3e80adf47efe176817d524e6b75abe56d7f4e7"
+  },
+  "workbook/tb-1.md": {
+    "en": "fba6ecd959cdf3b205f40c3265f66b47d4d5112ff1c75cacd87c531de442f32c",
+    "ko": "37ecf432122beaa72f24e4d414e4fb0a903799d008880d026eaf3faf4f3d0602"
+  },
+  "workbook/tb-2.md": {
+    "en": "441597439cbee81f2bded599373f8637b8203ec70250ef3c00b5eaee35352910",
+    "ko": "a4d14b71585bc15c692e488dbb7e8773c1e5c2c10c0cf1e0ddf548a5184fb8b6"
+  },
+  "workbook/tb-3.md": {
+    "en": "372242500fafd15f44e4c8034c3993dba70914eb195497f8233b17f7d62182ce",
+    "ko": "b9d0fd082045600c22be6be954dc8946ad6043c8f55ffb3f06fec9f68a950e5a"
+  },
+  "workbook/tb-4.md": {
+    "en": "3c6c252e69b2012667d034a957b7ed0b9669c79ad32ede7d452bb6e67650e0cd",
+    "ko": "142c975b34db440cb74e3075c5431e433da7bbbcbb421ff2eedbfa2037aae1dd"
+  },
+  "workbook/tb-5.md": {
+    "en": "556159cb3fe9041610bc307477d4de6c606413742442e293e6b8086f48321849",
+    "ko": "04ac34a9f50d72ab98faa05e9e9cdb0f977c84730933fb352b5fca14db2a591a"
+  },
+  "workbook/tb-6.md": {
+    "en": "53f251ea26d4d6a78a6d2c202908645b96233867d68e507cbc178c62f931230c",
+    "ko": "0389060cb6fda90a311655f227bcd2368db36e8492d29969f689465190d03bbf"
+  },
+  "workbook/w01.md": {
+    "en": "a5c3cb202cb1fbae2ca8fc7597be431f6761b1e5e79e9811c40fb0667e460524",
+    "ko": "7ef17c0387d730d7ae1a921a5de2e41fb930347eff04265ab59ccd698252d35c"
+  },
+  "workbook/w02.md": {
+    "en": "25f0a2dddadaae610523a65902474136e74826bc6ec4b0d4b00a83f5c9a8118d",
+    "ko": "7ba9851058862f3eb72cb00076134bec9faf09aecc51ed9e9e2664c6050d28a9"
+  },
+  "workbook/w03.md": {
+    "en": "bf3a17ab6800838edf2de71b05eb398077342f930be7ffdd17d4b221d5776160",
+    "ko": "9326c97c88e158937eee96cc61784e0235d04b3611cb1540ab9a6e79f0686bc6"
+  },
+  "workbook/w04.md": {
+    "en": "e769b41fd93dfa1d6c5aa9470f873b990b163e75416e0f6c517ea74b541a22d5",
+    "ko": "77980a68b1fe05a046cb7ded1dc43330e917e13a34c6c03e9bb22a6d6259399b"
+  },
+  "workbook/w05.md": {
+    "en": "486b8c7b8bc9a6885a3361ea1d111b6e3a7491a9a185d8663d35271c28d5a7c0",
+    "ko": "a4513ae5d6c556bbb2c44bfe2af5345eb7304ab45d45b72de382ed6219c2e121"
+  },
+  "workbook/w06.md": {
+    "en": "7713f3ccc4658553239c61150dd0ee7f42302d0edc8212ecd8a864cc30ad7357",
+    "ko": "fefde304d1a4dbb4838a3b5d814c424450cee7584d777eba39a0f096f3bedc51"
+  },
+  "workbook/w07.md": {
+    "en": "541ebf5df7b092dcd4c3b2c008c99f2d9fffa99dea5a82af7b1591d43151fd25",
+    "ko": "6a90c1e26b3cd80df213bf8197b95167d92b0c8ac196b3688fc88e4ce755a8d0"
+  },
+  "workbook/w08.md": {
+    "en": "2a8c92cfbfca1c3c7352df0531f60e31730adc352be5ff4ea55c74b6a1da1615",
+    "ko": "763ce0a3258817ee817af1c2cc6ee8c09009df134e497a2d257fa6f725e52d80"
   }
 }
