@@ -47,7 +47,7 @@ TB-1 continues the logical relations of M4. TB-2 builds on the denotational sema
 
 ## Installing and Building Lean
 
-Install Elan through the [official Lean installation guide](https://lean-lang.org/install/). The file `lean/lean-toolchain` pins Lean 4.36.0. From the repository root, run:
+Install Elan through the [official Lean installation guide](https://lean-lang.org/install/). The file `lean/lean-toolchain` pins [Lean 4.36.0](https://github.com/leanprover/lean4/releases/tag/v4.36.0). From the repository root, run:
 
 ```sh
 (cd lean && lean --version && lake build)
