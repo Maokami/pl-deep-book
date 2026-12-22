@@ -197,6 +197,9 @@ for (const english of [false, true]) {
     const headingIndex = tokens.findIndex(token => token.type === 'heading' && token.depth === 1);
     if (headingIndex < 0) throw new Error('Missing H1: ' + page.path);
     const [heading] = tokens.splice(headingIndex, 1);
+    if (english && !page.english && !Object.hasOwn(supplementalTitles, page.id)) {
+      throw new Error('Missing English navigation title for Korean-only resource: ' + page.path);
+    }
     const titleText = english && !page.english
       ? supplementalTitles[page.id] + ' (Korean)'
       : new Parser(marked.defaults).parseInline(heading.tokens, new TextRenderer());
