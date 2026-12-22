@@ -103,11 +103,15 @@ const marked = new Marked({
 
 const chapterIds = (await readFile(join(root, 'study/weeks'), 'utf8')).trim()
   .split('\n').map(row => row.split('|')[0]);
-const skills = new Map((await readFile(join(root, 'study/skills.tsv'), 'utf8')).trim()
-  .split('\n').map(row => {
-    const [id, ...items] = row.split('|');
-    return [id, items];
-  }));
+async function readSkills(file) {
+  return new Map((await readFile(join(root, 'study', file), 'utf8')).trim()
+    .split('\n').map(row => {
+      const [id, ...items] = row.split('|');
+      return [id, items];
+    }));
+}
+const skills = await readSkills('skills.tsv');
+const englishSkills = await readSkills('skills.en.tsv');
 const chapters = chapterIds.map(id => ({ id, folder: 'content', path: 'chapter-' + id }));
 const pages = [
   { id: '00-intro', folder: 'content', path: 'guide' },
@@ -123,6 +127,14 @@ const pages = [
   ...chapterIds.map(id => ({ id, folder: 'workbook', path: 'workbook-' + id })),
 ];
 const bySource = new Map(pages.map(page => [page.folder + '/' + page.id + '.md', page.path]));
+const supplementalTitles = {
+  labs: 'Supplementary Lean labs',
+  schedule: '120-week study plan',
+  diagnostic: 'Readiness quiz',
+  bridge: 'Reading alongside the PL lectures',
+  _sample: 'Sample chapter',
+  sources: 'Sources and further reading',
+};
 const manifest = JSON.parse(await readFile(join(root, 'translations/manifest.json'), 'utf8'));
 const digest = value => createHash('sha256').update(value).digest('hex');
 const koreanTextExceptions = {
@@ -185,7 +197,9 @@ for (const english of [false, true]) {
     const headingIndex = tokens.findIndex(token => token.type === 'heading' && token.depth === 1);
     if (headingIndex < 0) throw new Error('Missing H1: ' + page.path);
     const [heading] = tokens.splice(headingIndex, 1);
-    const titleText = new Parser(marked.defaults).parseInline(heading.tokens, new TextRenderer());
+    const titleText = english && !page.english
+      ? supplementalTitles[page.id] + ' (Korean)'
+      : new Parser(marked.defaults).parseInline(heading.tokens, new TextRenderer());
     const anchors = new Set();
     marked.walkTokens(tokens, token => {
       if (token.type === 'heading') {
@@ -220,9 +234,9 @@ for (const english of [false, true]) {
     const shortcuts = links.map(([label, href]) => '<p><a href="' + href + '">' + label + '</a></p>').join('');
     let body = marked.parser(tokens);
     if (page.path.startsWith('chapter-')) {
-      const defaults = ['핵심 개념 정의', '대표 증명 재구성', 'Lean 형식화', '원전과 비교'];
-      const labels = english ? ['Define key concepts', 'Reconstruct a proof', 'Formalize in Lean', 'Compare with a source']
-        : skills.get(page.id) ?? defaults;
+      const defaults = english ? ['Define key concepts', 'Reconstruct a proof', 'Formalize in Lean', 'Compare with a source']
+        : ['핵심 개념 정의', '대표 증명 재구성', 'Lean 형식화', '원전과 비교'];
+      const labels = (english ? englishSkills : skills).get(page.id) ?? defaults;
       const checks = labels.map((label, index) =>
         '<p><label><input type="checkbox" data-study-check="' + page.id + '-' + index + '"> ' +
         escape(label) + '</label></p>').join('');
@@ -231,15 +245,17 @@ for (const english of [false, true]) {
         page.id + '-notes"></textarea></label></details>';
     }
     if (page.id === 'glossary' || page.id === 'sources') {
-      const sectionTitle = page.id === 'glossary' ? '용어풀이' : '출처와 더 읽기';
+      const useEnglish = english && page.id === 'glossary';
+      const sectionTitle = page.id === 'glossary' ? (useEnglish ? 'Glossary' : '용어풀이') : '출처와 더 읽기';
       for (const chapter of chapters) {
-        const chapterTokens = marked.lexer(chapter.source);
+        const chapterTokens = marked.lexer(useEnglish ? chapter.english : chapter.source);
         const start = chapterTokens.findIndex(token => token.type === 'heading' && token.text === sectionTitle);
         if (start < 0) continue;
         const end = chapterTokens.findIndex((token, i) =>
           i > start && token.type === 'heading' && token.depth <= 2);
         const excerpt = chapterTokens.slice(start + 1, end < 0 ? undefined : end);
-        body += '<section lang="ko"><h2><a href="' + chapter.path + '/#' + slug(sectionTitle) + '">' +
+        body += '<section lang="' + (useEnglish ? 'en' : 'ko') + '"><h2><a href="' +
+          (english && !useEnglish ? 'ko/' : '') + chapter.path + '/#' + slug(sectionTitle) + '">' +
           escape(chapterTokens.find(token => token.type === 'heading').text) +
           '</a></h2>' + marked.parser(excerpt) + '</section>';
       }

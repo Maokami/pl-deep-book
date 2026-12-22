@@ -1,4 +1,12 @@
 {
+  "content/00-intro.md": {
+    "en": "eddefc38bdfce7f4ea2bbee31ccc8b2352eabf08df44fe98063290cc0937fa3a",
+    "ko": "84911d38c9c1c2aeee0a0a40f7b76b16b63d9b3068fbe3ee1e59590db79f59e9"
+  },
+  "content/glossary.md": {
+    "en": "4883082e5024938133768cdc523013ba2eb964666699a75d859ba4389e7607aa",
+    "ko": "505dce579cff036e5d87b01a860740753a9e0856b74a1fd4e070d68c1221c73b"
+  },
   "content/m2-1.md": {
     "en": "f52fb2dd8a8a0c4404c7d867ee4723c3c5d572d40c03a184a20b629da41532a8",
     "ko": "1417e395fec145e0d920cb45be5045f0689f94eaffc8e6409a4c2a333694c644"
@@ -170,6 +178,10 @@
   "content/w08.md": {
     "en": "4b572302c7d29957c30e03222a004efc94dad2d4ae117404d96d3e4e294cc1d9",
     "ko": "9129fccd1f1a5e45b76a90a99847a62e208a2bcce9610b1bc1b0a80298c5c6bd"
+  },
+  "study/first-lesson.md": {
+    "en": "60aa8099aed45927b00a70fa2f67fc4ea29ddc5285b23546af7408b2d8130f25",
+    "ko": "df0c359dac8ee06ca8729dd22e0eaea63be679ac747228576ba5813db63b40e0"
   },
   "workbook/m2-1.md": {
     "en": "29350796c7621d9cde12c82560570409ee0ec113a45820075220d9c01436f950",
