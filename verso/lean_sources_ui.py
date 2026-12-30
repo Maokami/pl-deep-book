@@ -5,7 +5,7 @@ import re
 import shutil
 
 LEAN_MODULE = "DeepBook"
-DEFAULT_EXCLUDED_DIRS = frozenset({"Translations", "Ko", "Sheets"})
+DEFAULT_EXCLUDED_DIRS = frozenset({"Translations", "Ko", "Sheets", "Diagrams"})
 
 DECLARATION = re.compile(
     r"^(?:@\[[^\]]+\] )*(?:(?:private|noncomputable|protected) )*"

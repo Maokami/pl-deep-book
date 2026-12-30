@@ -1,3 +1,4 @@
+<!-- source-sha256: f5602a76000af240fc9ecf4874f1b64cc6f665476e8deb82c5f3bd3013d15866 -->
 <a id="연구-프로젝트-작은-검증-컴파일러"></a>
 
 # Research Project: A Small Verified Compiler

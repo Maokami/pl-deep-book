@@ -1,3 +1,4 @@
+<!-- source-sha256: 37ecf432122beaa72f24e4d414e4fb0a903799d008880d026eaf3faf4f3d0602 -->
 <a id="tb-1-고급-논리적-관계-추가-연습"></a>
 
 # TB-1 Advanced Logical Relations · Additional Exercises

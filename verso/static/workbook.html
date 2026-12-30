@@ -3,26 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lean workbook · The Mathematics of Reading Programs</title>
+  <title>Lean workbook</title>
   <script>
-    // Honor an explicit 3-mode reader theme, otherwise follow the OS.
+    // Honor an explicit reader theme (textbook-reader:theme or pl-reader:theme), otherwise follow the OS.
     function syncTheme() {
       try {
-        const raw = localStorage.getItem('pl-reader:theme');
-        const mode = raw ? JSON.parse(raw) : localStorage.getItem('pl-deep-book-theme');
-        const dark = mode === 'dark' || (!['light', 'dark'].includes(mode) && matchMedia('(prefers-color-scheme: dark)').matches);
+        const raw = localStorage.getItem('textbook-reader:theme') ?? localStorage.getItem('pl-reader:theme');
+        let mode = 'system';
+        if (raw) {
+          try { mode = JSON.parse(raw); } catch { mode = raw; }
+        }
         document.documentElement.style.colorScheme = ['light', 'dark'].includes(mode) ? mode : '';
-        document.documentElement.toggleAttribute('data-textbook-dark', dark && !matchMedia('(forced-colors: active)').matches);
+        const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.toggleAttribute(
+          'data-textbook-dark',
+          mode === 'dark' || (mode !== 'light' && prefersDark),
+        );
       } catch { /* System preference also works without storage. */ }
     }
     syncTheme();
     addEventListener('storage', syncTheme);
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+    if (typeof matchMedia === 'function') {
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+    }
   </script>
   <link rel="stylesheet" href="workbook-views.css">
   <script type="module" src="workbook-views.mjs"></script>
 </head>
 <body class="workbook-fullscreen">
-  <main data-workbook-fullscreen><strong>Lean 4 · PLDeep</strong></main>
+  <main data-workbook-fullscreen><strong>Lean</strong></main>
 </body>
 </html>

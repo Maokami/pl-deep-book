@@ -257,6 +257,98 @@ class VNextPlatformTests(unittest.TestCase):
             self.assertEqual(len(smoke_groups), 1)
             self.assertEqual(len(smoke_groups[0][1]), 1)
 
+    def test_template_v080_seal_and_translation_sync(self) -> None:
+        import subprocess
+
+        manifest = json.loads((ROOT / ".github/template-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["template_tag"], "v0.8.0")
+        self.assertEqual(manifest["template_commit"], "f5cb8019173f06b8cf9f597f8bc769b8b98e4cad")
+        book = json.loads((ROOT / ".github/book.json").read_text(encoding="utf-8"))
+        self.assertEqual(book["canonical_language"], "ko")
+        self.assertEqual(book["manuscript_format"], "markdown-fragments")
+        subprocess.run(
+            [sys.executable, "-IB", str(ROOT / ".github/check_template_drift.py"), "--strict"],
+            cwd=ROOT,
+            check=True,
+        )
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_translation_sync.py"), "--verify"],
+            cwd=ROOT,
+            check=True,
+        )
+
+    def test_lean_viewer_theme_bootstrap_defaults_to_system_dark_mode(self) -> None:
+        import subprocess
+
+        for rel in ("lean/index.html", "lean/PLDeep/W01.html"):
+            html = (SITE / rel).read_text(encoding="utf-8")
+            m = re.search(r"<script data-textbook-theme-sync>(.*?)</script>", html, re.S)
+            self.assertIsNotNone(m, f"Missing data-textbook-theme-sync bootstrap in {rel}")
+            script_code = m.group(1)
+
+            probe = """
+const vm = require('node:vm');
+const code = process.env.BOOTSTRAP_CODE;
+function runCase({ osDark, forced = false, store = {}, throwStorage = false }) {
+  const attrs = new Set();
+  const listeners = { dark: [], forced: [], storage: [] };
+  const media = {
+    dark: { matches: osDark, addEventListener: (_e, fn) => listeners.dark.push(fn) },
+    forced: { matches: forced, addEventListener: (_e, fn) => listeners.forced.push(fn) },
+  };
+  const ctx = {
+    document: {
+      documentElement: {
+        style: { colorScheme: '' },
+        hasAttribute: (k) => attrs.has(k),
+        toggleAttribute: (k, force) => {
+          if (force) attrs.add(k); else attrs.delete(k);
+          return attrs.has(k);
+        },
+      },
+    },
+    localStorage: {
+      getItem: (k) => {
+        if (throwStorage) throw new Error('SecurityError');
+        return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null;
+      },
+    },
+    matchMedia: (q) => q.includes('forced-colors') ? media.forced : media.dark,
+    addEventListener: (e, fn) => { if (e === 'storage') listeners.storage.push(fn); },
+  };
+  vm.runInNewContext(code, ctx);
+  const initial = attrs.has('data-textbook-dark');
+  media.dark.matches = !osDark;
+  for (const fn of listeners.dark) fn();
+  const afterFlip = attrs.has('data-textbook-dark');
+  return { initial, afterFlip, colorScheme: ctx.document.documentElement.style.colorScheme };
+}
+const out = {
+  darkNoPref: runCase({ osDark: true }),
+  lightNoPref: runCase({ osDark: false }),
+  darkExplicitLight: runCase({ osDark: true, store: { 'pl-reader:theme': JSON.stringify('light') } }),
+  lightExplicitDark: runCase({ osDark: false, store: { 'pl-reader:theme': JSON.stringify('dark') } }),
+  darkForcedColors: runCase({ osDark: true, forced: true }),
+  darkBlockedStorage: runCase({ osDark: true, throwStorage: true }),
+};
+process.stdout.write(JSON.stringify(out));
+"""
+            raw_out = subprocess.check_output(
+                ["node", "-e", probe],
+                env={**dict(__import__("os").environ), "BOOTSTRAP_CODE": script_code},
+                text=True,
+            )
+            res = json.loads(raw_out)
+            # Dark OS with no saved preference defaults to dark and reacts to OS change
+            self.assertEqual(res["darkNoPref"], {"initial": True, "afterFlip": False, "colorScheme": ""})
+            self.assertEqual(res["lightNoPref"], {"initial": False, "afterFlip": True, "colorScheme": ""})
+            # Explicit saved preference overrides OS
+            self.assertEqual(res["darkExplicitLight"], {"initial": False, "afterFlip": False, "colorScheme": "light"})
+            self.assertEqual(res["lightExplicitDark"], {"initial": True, "afterFlip": True, "colorScheme": "dark"})
+            # Forced colors and blocked storage edge cases
+            self.assertEqual(res["darkForcedColors"]["initial"], False)
+            self.assertEqual(res["darkBlockedStorage"], {"initial": True, "afterFlip": False, "colorScheme": ""})
+
 
 if __name__ == "__main__":
     unittest.main()

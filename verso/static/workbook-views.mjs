@@ -1,8 +1,5 @@
-import {
-  DOCUMENT_LIMIT,
-  DraftError,
-  openDrafts
-} from './workbook-drafts.mjs';
+"use strict";
+import { DOCUMENT_LIMIT, openDrafts } from "./workbook-drafts.mjs";
 const version = 1;
 const encoder = new TextEncoder();
 const fullscreenPage = new URL("./workbook.html", import.meta.url);
@@ -53,7 +50,7 @@ function download(source, filename) {
   const url = URL.createObjectURL(new Blob([source], { type: "text/plain;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `${filename}.lean`;
+  anchor.download = filename + ".lean";
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1e3);
 }
@@ -80,9 +77,7 @@ function show(root, descriptorURL, standalone2) {
   const t = (en, kr) => ko ? kr : en;
   const status = document.createElement("p");
   status.setAttribute("role", "status");
-  const open = button(t("Start practice here", "여기서 실습 시작"), () => {
-    void launch();
-  });
+  const open = button(t("Start practice here", "여기서 실습 시작"), () => void launch());
   open.setAttribute("aria-expanded", "false");
   const panel = document.createElement("section");
   panel.hidden = true;
@@ -142,15 +137,14 @@ function show(root, descriptorURL, standalone2) {
           const fallback = editorURL("https://live.lean-lang.org/", descriptor.fallbackProject);
           const fallbackStarter = descriptor.fallbackStarter ?? starter;
           const code = fallbackStarter === starter ? initial : await (await fetchLocal(localURL(fallbackStarter, descriptorURL))).text();
-          fallback.hash = `project=${encodeURIComponent(descriptor.fallbackProject)}&code=${encodeURIComponent(code)}`;
+          fallback.hash = "project=" + encodeURIComponent(descriptor.fallbackProject) + "&code=" + encodeURIComponent(code);
           alternative = link(
             t("Official Playground ↗ (starter only, no autosave)", "공식 Playground ↗ (초기 코드, 자동 저장 없음)"),
             fallback
           );
         } catch {
-          const note = document.createElement("p");
-          note.textContent = t("Official starter unavailable.", "공식 Playground 시작 코드를 불러오지 못했습니다.");
-          alternative = note;
+          alternative = document.createElement("p");
+          alternative.textContent = t("Official starter unavailable.", "공식 Playground 시작 코드를 불러오지 못했습니다.");
         }
       }
       const hasFallback = alternative?.tagName === "A";
@@ -167,7 +161,17 @@ function show(root, descriptorURL, standalone2) {
     }
   }
 }
-async function mount({ key, project, initial, url, panel, status, title, t, hasFallback }) {
+async function mount({
+  key,
+  project,
+  initial,
+  url,
+  panel,
+  status,
+  title,
+  t,
+  hasFallback
+}) {
   const starterHash = await starterFingerprint(initial);
   let storage;
   let current;
@@ -187,7 +191,16 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
   let instance;
   let reconnect;
   const post = (type, payload) => {
-    frame.contentWindow?.postMessage({ workbook: version, token, instance, type, ...payload }, url.origin);
+    frame.contentWindow?.postMessage(
+      {
+        workbook: version,
+        token,
+        instance,
+        type,
+        ...payload
+      },
+      url.origin
+    );
   };
   let applied = false;
   let busy = false;
@@ -199,9 +212,7 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
   let transferTimeout;
   let issue = current && !compatible(current) ? "starter" : "";
   const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("textbook-workbook-v1");
-  const notify = (changedKey) => {
-    channel?.postMessage(changedKey);
-  };
+  const notify = (changedKey) => channel?.postMessage(changedKey);
   const actions = document.createElement("div");
   actions.className = "workbook-actions";
   const details = document.createElement("details");
@@ -214,9 +225,7 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
       void replace(null);
     }
   });
-  const retry = button(t("Retry save", "저장 재시도"), () => {
-    void persist();
-  });
+  const retry = button(t("Retry save", "저장 재시도"), () => void persist());
   const reload = button(t("Open saved work", "저장된 풀이 열기"), () => location.reload());
   actions.append(reset, retry, reload);
   panel.append(actions, details);
@@ -284,12 +293,11 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
     }
   }
   function failed(error) {
-    if (error instanceof DraftError && error.code === "conflict") issue = "conflict";
-    else if (error instanceof DOMException && error.name === "QuotaExceededError" || error instanceof DraftError && error.code.endsWith("-limit")) {
+    const err = error;
+    if (err?.code === "conflict") issue = "conflict";
+    else if (err?.name === "QuotaExceededError" || typeof err?.code === "string" && err.code.endsWith("-limit")) {
       issue = "limit";
-    } else {
-      issue = "storage";
-    }
+    } else issue = "storage";
   }
   async function persist() {
     if (!pending || busy || !storage || !compatible(current) || issue === "conflict" || issue === "starter") return;
@@ -340,9 +348,9 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
   async function list() {
     records.replaceChildren();
     if (!storage) return;
-    const store = storage;
+    const activeStorage = storage;
     try {
-      const items = (await store.list(key[0])).filter((entry) => entry.source !== null).sort((left, right) => right.savedAt - left.savedAt);
+      const items = (await activeStorage.list(key[0])).filter((entry) => entry.source !== null).sort((left, right) => right.savedAt - left.savedAt);
       for (const entry of items) {
         const row = document.createElement("p");
         const same = entry.key.every((part, index) => part === key[index]);
@@ -381,7 +389,7 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
                 update();
               }
               try {
-                const deleted = await store.write(
+                const deleted = await activeStorage.write(
                   entry.key,
                   entry.generation,
                   same ? starterHash : entry.starterHash,
@@ -448,7 +456,10 @@ async function mount({ key, project, initial, url, panel, status, title, t, hasF
   }
   const timeout = setTimeout(() => {
     if (applied) return;
-    status.textContent = hasFallback ? t("Could not connect. Reload or open the official Playground.", "연결할 수 없습니다. 다시 로드하거나 공식 Playground를 여세요.") : t("Could not connect. Reload the page.", "연결할 수 없습니다. 페이지를 다시 로드하세요.");
+    status.textContent = hasFallback ? t(
+      "Could not connect. Reload or open the official Playground.",
+      "연결할 수 없습니다. 다시 로드하거나 공식 Playground를 여세요."
+    ) : t("Could not connect. Reload the page.", "연결할 수 없습니다. 페이지를 다시 로드하세요.");
   }, 25e3);
   window.addEventListener("message", (event) => {
     if (event.origin !== url.origin || event.source !== frame.contentWindow) return;
@@ -505,9 +516,9 @@ if (standalone) {
 } else {
   for (const root of document.querySelectorAll("[data-workbook-descriptor]")) {
     try {
-      const desc = root.dataset.workbookDescriptor;
-      if (!desc) throw new Error("Missing descriptor");
-      show(root, exerciseURL(desc), false);
+      const descriptorPath = root.dataset.workbookDescriptor;
+      if (!descriptorPath) throw new Error("Missing descriptor");
+      show(root, exerciseURL(descriptorPath), false);
     } catch {
       const status = document.createElement("p");
       status.setAttribute("role", "status");

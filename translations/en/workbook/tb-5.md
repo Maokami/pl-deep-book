@@ -1,3 +1,4 @@
+<!-- source-sha256: 04ac34a9f50d72ab98faa05e9e9cdb0f977c84730933fb352b5fca14db2a591a -->
 <a id="tb-5-검증된-컴파일과-번역-검증-추가-연습"></a>
 
 # TB-5 Verified Compilation and Translation Validation · Additional Exercises

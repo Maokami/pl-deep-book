@@ -1,3 +1,4 @@
+<!-- source-sha256: e943fb1e99df07de2df591ed236a5bd4b374cb56231923345773994fe3caf122 -->
 <a id="검증된-컴파일과-번역-검증"></a>
 
 # Verified Compilation and Translation Validation

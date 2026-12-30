@@ -1,3 +1,4 @@
+<!-- source-sha256: 142c975b34db440cb74e3075c5431e433da7bbbcbb421ff2eedbfa2037aae1dd -->
 <a id="tb-4-itrees와-상호작용-의미론-추가-연습"></a>
 
 # TB-4 ITrees and Interaction Semantics · Additional Exercises

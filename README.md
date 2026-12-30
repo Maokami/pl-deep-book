@@ -4,6 +4,7 @@
 
 - [한국어판](https://maokami.github.io/pl-deep-book/ko/)
 - [English edition](https://maokami.github.io/pl-deep-book/) (본문과 추가 연습 전체)
+- [교재 시리즈 모음](https://maokami.github.io/)
 - [첫 수업](https://maokami.github.io/pl-deep-book/ko/first-lesson/)
 - [120주 학습 계획](https://maokami.github.io/pl-deep-book/ko/schedule/)
 - [증명 전 진단](https://maokami.github.io/pl-deep-book/ko/diagnostic/)

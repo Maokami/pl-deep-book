@@ -1,3 +1,4 @@
+<!-- source-sha256: b9d0fd082045600c22be6be954dc8946ad6043c8f55ffb3f06fec9f68a950e5a -->
 <a id="tb-3-합성적-의미론과-시뮬레이션-추가-연습"></a>
 
 # TB-3 Compositional Semantics and Simulation · Additional Exercises
