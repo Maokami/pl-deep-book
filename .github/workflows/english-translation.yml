@@ -1,0 +1,39 @@
+name: English translation sync check
+on:
+  pull_request:
+    paths:
+      - 'content/**'
+      - 'workbook/**'
+      - 'study/**'
+      - 'translations/**'
+      - 'verso/term-evidence.json'
+      - 'scripts/check_translation_sync.py'
+      - 'scripts/render-verso.ts'
+      - '.github/workflows/english-translation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'workbook/**'
+      - 'study/**'
+      - 'translations/**'
+      - 'verso/term-evidence.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sync:
+    name: KO canonical ↔ EN lockstep parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: python3 scripts/check_translation_sync.py --verify
+      - run: node scripts/render-verso.ts

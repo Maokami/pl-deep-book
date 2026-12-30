@@ -2,6 +2,29 @@
 
 # Research Project: A Small Verified Compiler
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*In this chapter.* Part III · TB Advanced Research Track (Chapter 6/6 · Capstone Project). Unify the small-step stack machine of [TB-3](tb-3.md) with the functional runner and symbolic validator of [TB-5](tb-5.md): prove continuation and bottom-stack preservation (`compileSuffix`, `compilerCorrect`), automatic validator acceptance (`validatesCompiler`), optimizing compiler correctness (`optimizedCorrect`), and equivalence with deterministic small-step paths (`targetDeterministic`, `targetRunPath`).
+
+*Prerequisites.* Directly imports `compile`, `Target`, and `Star` from [TB-3 Compositional Semantics and Simulation](tb-3.md) alongside `run`, `normalize`, `symbolic`, and `validate` from [TB-5 Verified Compilation and Translation Validation](tb-5.md).
+
+*Next.* Completes the 43-chapter main text; open-ended extensions—new instructions, peak stack-depth bounds, and PC-indexed jumps—continue in the workbook and [`FinalLab.lean`](../lean/PLDeep/Labs/FinalLab.html).
+:::
+
+**Lean 4** · [`PLDeep.TB6`](../lean/PLDeep/TB6.html) ([`.lean`](../lean/PLDeep/TB6.lean) · 9 declarations · zero `sorry`) · [Solutions](../lean/PLDeep/Solutions/TB6.html) · [Workbook](../workbook/tb-6.md)
+
+:::key-terms
+| Term | Symbol | Core Meaning | Lean 4 Formalization |
+| --- | --- | --- | --- |
+| Continuation suffix invariant | $\mathsf{run}_\rho(\mathsf{compile}(e) \mathbin{++} k, s) = \mathsf{run}_\rho(k, \mathsf{eval}_\rho(e) :: s)$ | Appending arbitrary trailing code $k$ evaluates $e$ onto the stack and continues with $k$ | `compileSuffix`, `symbolicSuffix` |
+| Bottom-stack preservation | $\forall s,\; \mathsf{run}_\rho(\mathsf{compile}(e), s) = \mathsf{some}(\mathsf{eval}_\rho(e) :: s)$ | Evaluates $e$ without clobbering or leaking entries below on any initial stack $s$ | `compilerCorrect` ($k = []$) |
+| Optimizing pass composition | $\mathsf{compileFolded}(e) := \mathsf{compile}(\mathsf{normalize}(e))$ | Composes source normalization soundness with base compiler correctness modularly | `compileFolded`, `optimizedCorrect` |
+| Relational-functional bridge | $a \to_{T,\rho}^* b \Rightarrow \mathsf{run}_\rho(a.1, a.2) = \mathsf{run}_\rho(b.1, b.2)$ | Shows deterministic small-step paths preserve the functional runner `run` at every step | `targetDeterministic`, `targetRunStep`, `targetRunPath` |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 <a id="이-장에서-할-일"></a>
 
 ## What You Will Do in This Chapter
@@ -11,6 +34,25 @@ This project brings together the forward simulation and translation validator of
 <a id="원리"></a>
 
 ## Principles
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**Worked warm-up example.** Take $\rho(0)=10$, initial stack $s=[99,78]$, trailing continuation $k=[\mathsf{push}\,1, \mathsf{sub}]$, and $e = x_0 - (6 - 2)$. Unoptimized `compile e` reaches the boundary stack $[6, 99, 78]$ in $5$ steps before `k` finishes at $[5, 99, 78]$, whereas `compileFolded e` (`load 0; push 4; sub`) reaches the exact same boundary $[6, 99, 78]$ in $3$ steps. Throughout both runs, the caller's underlying stack $[99,78]$ survives untouched.
+
+:::annotated-formula Continuation-Generalized Compiler Correctness and Optimization Composition (`compileSuffix`, `optimizedCorrect`)
+$$
+\underbrace{\mathsf{run}_\rho(\mathsf{compile}(e) \mathbin{++} \mathit{tail},\; s) = \mathsf{run}_\rho(\mathit{tail},\; \mathsf{eval}_\rho(e) :: s)}_{\text{\texttt{compileSuffix} (induction on $e$, $\forall \mathit{tail}, s$)}} \;\xrightarrow{\mathit{tail}=[],\; e \mapsto \mathsf{normalize}(e)}\; \underbrace{\mathsf{run}_\rho(\mathsf{compileFolded}(e),\; s) = \mathsf{some}(\mathsf{eval}_\rho(e) :: s)}_{\text{\texttt{optimizedCorrect} (\texttt{compilerCorrect} + \texttt{normalizeSound})}}
+$$
+1. **Chaining the two subexpression IHs (`sub l r`)**: Reassociating `(compile l ++ compile r ++ [sub]) ++ tail` into `compile l ++ (compile r ++ (sub :: tail))` lets `ihL` step to stack `eval ρ l :: s`, where `ihR` steps to `eval ρ r :: eval ρ l :: s` right in front of `sub :: tail`.
+2. **Exact behavior even when `tail` fails**: Neither side assumes `tail` succeeds—if `tail` underflows, both sides return `none`; specializing `tail = []` reduces the right side to `some (eval ρ e :: s)` (`compilerCorrect`).
+3. **Modular pass & validator reuse (`optimizedCorrect`, `validatesCompiler`)**: `optimizedCorrect` needs zero new induction—just `rw [compileFolded, compilerCorrect, normalizeSound]`—while `symbolicSuffix` mirrors `compileSuffix` on symbolic stacks to prove `validate e (compile e) = true`.
+:::
+
+:::diagram tb-6-stack-compiler
+Continuation and bottom-stack preservation invariant (`compileSuffix`): running `compile (l - r) ++ tail` on initial stack `s` passes through `eval l :: s` and `eval r :: eval l :: s`, reduces `sub` to `(eval l - eval r) :: s`, and hands control cleanly to `tail`.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 <a id="문법-환경-명령"></a>
 
@@ -55,6 +97,17 @@ Constant folding uses $\mathsf{normalize}(e)$ from [TB-5](tb-5.md). It leaves li
 
 Symbolic execution also admits a continuation specification. It pushes a normalized expression onto the symbolic stack in place of the source’s evaluated value. After running both operands, executing `foldSub` at `sub` gives exactly the expression of the difference case of $\mathsf{normalize}$. Apply this equality to an empty symbolic stack and empty continuation to obtain the single normalized source expression and the original compiler’s acceptance equality `validate e (compile e) = true`. Proving validation of optimized code as well requires a separate idempotence theorem: normalizing an already normalized expression preserves its structure. Even without a general semantic equality decision procedure, the validator can be proved to accept the code produced by this compiler. To extend the argument to other optimizers, check whether their transformations use rules captured by the validator’s normal form.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| Axis | Relational Small-Step Spec (`TB3.compiledTrace`) | Functional Continuation Spec (`TB6.compileSuffix`) |
+| --- | --- | --- |
+| Execution model | Inductive relation `Target ρ : Config → Config → Prop` lifted via `Star` | Total recursive runner `run ρ : List Instr → Stack → Option Stack` |
+| Determinism & stuck states | Stuckness is absence of outgoing steps; determinism proved via `targetDeterministic` | Determinism is built into functional evaluation; underflow returns `none` explicitly |
+| Composing trailing code | Requires an extra code-frame lemma appending `tail` to every state along a path | Bakes `++ tail` directly into the IH so `rw [ihL, ihR]` composes subprograms in place |
+| Bridge between models | `compiledTrace` supplies a reachable terminating small-step path | `targetRunPath` equates `run` across any `Star` path, uniting both specifications |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 <a id="작은-손계산과-유도"></a>
 
 ## Small Hand Calculations and Derivations
@@ -91,9 +144,27 @@ Run literal 0 on an empty stack and append one subtraction instruction. After th
 
 Change the initial stack to $[4]$, so expression compilation produces $[0,4]$. The continuation subtraction computes $4-0$ and changes the final stack to $[4]$. Since the continuation uses an existing stack value, preserving the initial stack with one result on top is a contract for the state after the expression segment. The continuation in right-hand side $\mathsf{run}$ determines the subsequent effects.
 
+<!-- vnext-upgrade:scope-start -->
+
+| Dropped Premise | Where the Proof Breaks | Concrete Counterexample |
+| --- | --- | --- |
+| Fix initial stack to **`s = []`** in the induction statement | Right operand `r` of `sub l r` starts on non-empty stack `[eval ρ l]`, rendering `ihR` unusable | A buggy instruction that wipes the caller's stack before pushing its result would still pass an empty-stack spec |
+| Omit continuation **`++ tail`** (induct on `run ρ (compile e) s` directly) | No rewrite rule isolates the prefix `compile l` inside `compile l ++ compile r ++ [sub]` | Induction gets stuck at `sub l r` because `run` cannot be split across `++` without a suffix lemma |
+| Pop **`l :: r :: s` in reversed order** in `sub` | Stack after `ihL, ihR` is `eval ρ r :: eval ρ l :: s`, producing `eval ρ r - eval ρ l` instead of `eval ρ l - eval ρ r` | On $e = 8 - 3$, source evaluates to $5$ while `push 8; push 3; sub` computes $3 - 8 = 0$ |
+
+<!-- vnext-upgrade:scope-end -->
+
 <a id="lean-검증"></a>
 
 ## Lean Verification
+
+<!-- vnext-upgrade:lean-start -->
+
+**Proof strategy.** The single most important technique in stack-compiler verification is **strengthening the induction hypothesis**. Even though `compilerCorrect` mentions no trailing code, prove `compileSuffix` over `compile e ++ tail` and arbitrary `s` via `induction e generalizing tail s`. Once `List.append_assoc` and `List.singleton_append` right-associate the instruction list in the `sub l r` case, `rw [ihL, ihR]` followed by `rfl` finishes in three lines. Replicating the exact same suffix pattern on `symbolic` yields `symbolicSuffix` and `validatesCompiler`, leaving `optimizedCorrect` as a two-rewrite corollary without any further induction.
+
+**Verified declarations (`PLDeep.TB6`)** · [`compileSuffix`](../lean/PLDeep/TB6.lean#compileSuffix) · [`compilerCorrect`](../lean/PLDeep/TB6.lean#compilerCorrect) · [`symbolicSuffix`](../lean/PLDeep/TB6.lean#symbolicSuffix) · [`validatesCompiler`](../lean/PLDeep/TB6.lean#validatesCompiler) · [`compileFolded`](../lean/PLDeep/TB6.lean#compileFolded) · [`optimizedCorrect`](../lean/PLDeep/TB6.lean#optimizedCorrect) · [`targetDeterministic`](../lean/PLDeep/TB6.lean#targetDeterministic) · [`targetRunStep`](../lean/PLDeep/TB6.lean#targetRunStep) · [`targetRunPath`](../lean/PLDeep/TB6.lean#targetRunPath)
+
+<!-- vnext-upgrade:lean-end -->
 
 The [chapter module](../lean/PLDeep/TB6.lean) reuses syntax, compilation, and transitions from `TB3` and execution, normalization, and symbolic execution from `TB5`. In the central theorem below, `induction e generalizing tail s` changes the continuation and stack so both operand hypotheses can be used. `List.singleton_append` exposes the head instruction in a singleton-list append. The first `rw` then applies the left code’s theorem and the next `rw` the right code’s. At the final `rfl` the `sub` instruction and source subtraction reduce to the same calculation.
 
@@ -121,6 +192,28 @@ theorem targetRunPath {ρ : Env} {a b} (h : Star (Target ρ) a b) :
 <a id="연습"></a>
 
 ## Exercises
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise Board Proof Exercise · Full Proof of `compileSuffix` and `optimizedCorrect` via Continuation Generalization
+Using $\mathsf{compile}(l-r) = \mathsf{compile}(l) \mathbin{++} \mathsf{compile}(r) \mathbin{++} [\mathsf{sub}]$ and $\mathsf{run}_\rho(\mathsf{sub}::k,\; r::l::s) = \mathsf{run}_\rho(k,\; (l-r)::s)$, prove on paper that (1) for all $e, \mathit{tail}, s$, $\mathsf{run}_\rho(\mathsf{compile}(e) \mathbin{++} \mathit{tail}, s) = \mathsf{run}_\rho(\mathit{tail}, \mathsf{eval}_\rho(e) :: s)$, and (2) combine this with `normalizeSound` to derive $\mathsf{run}_\rho(\mathsf{compile}(\mathsf{normalize}(e)), s) = \mathsf{some}(\mathsf{eval}_\rho(e) :: s)$.
+
+<details><summary>Hint</summary>
+
+Write down the exact $(\mathit{tail}_1, s_1)$ passed to $\mathrm{IH}_l$ and $(\mathit{tail}_2, s_2)$ passed to $\mathrm{IH}_r$ in the $l - r$ case, then specialize $\mathit{tail} = []$ and instantiate $e := \mathsf{normalize}(e)$.
+
+</details>
+
+<details><summary>Proof outline</summary>
+
+1. Induct on $e$ with predicate $P(e) := \forall \mathit{tail}\,s,\; \mathsf{run}_\rho(\mathsf{compile}(e)\mathbin{++}\mathit{tail}, s) = \mathsf{run}_\rho(\mathit{tail}, \mathsf{eval}_\rho(e)::s)$; literals and variables close by unfolding `run` once.
+2. For $l-r$, reassociate into $\mathsf{compile}(l) \mathbin{++} (\mathsf{compile}(r) \mathbin{++} (\mathsf{sub} :: \mathit{tail}))$, instantiate $\mathrm{IH}_l$ at $(\mathsf{compile}(r) \mathbin{++} (\mathsf{sub}::\mathit{tail}),\; s)$ and $\mathrm{IH}_r$ at $(\mathsf{sub}::\mathit{tail},\; \mathsf{eval}_\rho(l)::s)$, then reduce `sub` to $\mathsf{run}_\rho(\mathit{tail},\; \mathsf{eval}_\rho(l-r)::s)$ (`compileSuffix`).
+3. Specialize $\mathit{tail} = []$ to obtain `compilerCorrect`, apply it to $\mathsf{normalize}(e)$, and rewrite with `normalizeSound` (`optimizedCorrect`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. Starting from stack $[17]$, write the code and final stack for $3-9$.
 

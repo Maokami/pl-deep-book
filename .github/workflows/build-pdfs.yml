@@ -1,0 +1,105 @@
+name: Build textbook PDFs
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'translations/**'
+      - 'study/**'
+      - 'verso/**'
+      - 'ts/**'
+      - 'scripts/**'
+      - 'tests/test_print_book.py'
+      - '.github/workflows/build-pdfs.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'translations/**'
+      - 'study/**'
+      - 'verso/**'
+      - 'ts/**'
+      - 'scripts/**'
+      - 'tests/test_print_book.py'
+      - '.github/workflows/build-pdfs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: textbook-pdfs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify textbook PDFs
+    outputs:
+      source_commit: ${{ steps.source.outputs.sha }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: python3 scripts/pages_lean.py toolchain
+      - run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: python3 scripts/pages_lean.py materialize
+      - run: python3 verso/build_site.py
+      - name: Install PDF tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          python3 -m venv "$RUNNER_TEMP/pdf-venv"
+          "$RUNNER_TEMP/pdf-venv/bin/python" -m pip install playwright==1.65.2 pypdf==7.1.1
+          "$RUNNER_TEMP/pdf-venv/bin/python" -m playwright install --with-deps chromium
+          echo "$RUNNER_TEMP/pdf-venv/bin" >> "$GITHUB_PATH"
+      - name: Verify PDF smoke rendering
+        env:
+          PRINT_BOOK_BROWSER_TESTS: '1'
+        run: |
+          python -m unittest discover -s tests -p test_print_book.py
+          python verso/print_book.py --edition both --smoke-chapter w01 --output "$RUNNER_TEMP/pdf-smoke"
+      - name: Render all editions and volumes
+        if: github.event_name != 'pull_request'
+        run: |
+          python verso/print_book.py --edition both --part all --output "$RUNNER_TEMP/pdf-release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name != 'pull_request'
+        with:
+          name: textbook-pdfs-${{ steps.source.outputs.sha }}
+          overwrite: true
+          path: ${{ runner.temp }}/pdf-release/
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: textbook-pdfs-${{ needs.build.outputs.source_commit }}
+          path: pdf-release
+      - name: Update the rolling PDF release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ needs.build.outputs.source_commit }}
+        run: |
+          jq -e --arg commit "$SOURCE_COMMIT" '.source_commit == $commit and (.files | length == 8)' pdf-release/manifest.json
+          if ! gh release view pdf-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create pdf-latest --draft --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title 'Textbook PDFs'
+          fi
+          for asset in pdf-release/*.pdf pdf-release/manifest.json; do
+            gh release upload pdf-latest "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          done
+          gh release edit pdf-latest --draft=false --latest=false --target "$SOURCE_COMMIT" --repo "$GITHUB_REPOSITORY"

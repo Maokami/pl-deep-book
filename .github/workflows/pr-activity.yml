@@ -1,0 +1,13 @@
+name: PR activity
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, closed, synchronize, labeled, ready_for_review, converted_to_draft]
+permissions: {}
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      # Wake-up signal only; default-branch workflow_run consumers inspect the PR via scripts/pr_event.py.
+      - run: echo "PR activity"

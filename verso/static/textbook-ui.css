@@ -718,7 +718,7 @@ main .math { position: relative; }
 }
 
 
-@media screen {
+@media screen and (forced-colors: none) {
   html[data-textbook-dark] {
     color-scheme: dark;
     --textbook-bg: #151a20;

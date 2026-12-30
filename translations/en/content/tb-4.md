@@ -2,6 +2,29 @@
 
 # ITrees and Interaction Semantics
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*In this chapter.* Part III · TB Advanced Research Track (Chapter 4/6). Model open interactive computations via Interaction Trees (ITrees) and coalgebras `step : S → View S`, and prove finite-depth observation coherence (`prefixCoherent`) between `observe` and `truncate` together with layer-by-layer bisimulation.
+
+*Prerequisites.* Induction on naturals and trees from [W02 The Many Forms of Induction](w02.md), plus effect semantics and observations from [M6-3 Monads and Effect Interpretation](m6-3.md) and [TB-2 Advanced Denotational Semantics and Effects](tb-2.md).
+
+*Next.* Event handlers and weak bisimulation over ITrees provide a reusable semantic foundation for interactive verified compilers and system specifications.
+:::
+
+**Lean 4** · [`PLDeep.TB4`](../lean/PLDeep/TB4.html) ([`.lean`](../lean/PLDeep/TB4.lean) · 9 declarations · zero `sorry`) · [Solutions](../lean/PLDeep/Solutions/TB4.html) · [Workbook](../workbook/tb-4.md)
+
+:::key-terms
+| Term | Symbol | Core Meaning | Lean 4 Formalization |
+| --- | --- | --- | --- |
+| One-layer coalgebra | $\mathsf{step} : S \to \mathsf{View}(S)$ | Productively unfolds one observable layer (`ret`, `tau`, `read`, `write`) from state $s$ | `View`, `echo`, `spin` |
+| Finite prefix tree | $\mathsf{observe}\,\mathsf{step}\,n\,s : \mathsf{Prefix}$ | Unfolds all response branches up to budget $n$, marking exhausted budget leaves with `.cut` | `Prefix`, `observe`, `echoPrefix` |
+| Prefix coherence | $m \le n \Rightarrow \mathsf{truncate}_m(\mathsf{observe}_n(s)) = \mathsf{observe}_m(s)$ | Truncating a depth-$n$ observation back to $m \le n$ recovers the exact depth-$m$ prefix | `truncate`, `prefixCoherent` |
+| Strong vs. weak bisimulation | $R(s,t) \Rightarrow \mathsf{View}(R)(\mathsf{step}(s), \mathsf{step}(t))$ | Strong bisimulation matches every layer; weak bisimulation erases finite `tau` delays | `spinDepth` (infinite `tau` divergence) |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 <a id="이-장에서-할-일"></a>
 
 ## What You Will Do in This Chapter
@@ -11,6 +34,25 @@ A program whose next state depends on input that has yet to arrive is hard to ex
 <a id="원리"></a>
 
 ## Principles
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**Worked warm-up example.** Trace `echo` from state $0$, which reads a Boolean and transitions to state $1$ (`write 0`, then return) on `false` or state $2$ (`write 1`, then return) on `true`. At depth $1$, `observe` yields `.read .cut .cut`; at depth $2$, `.read (.write 0 .cut) (.write 1 .cut)`; at depth $3$, both `.cut` leaves become `.ret 0`. Applying `truncate 2` to the depth-$3$ tree turns those `.ret 0` leaves back into `.cut`, recovering the exact depth-$2$ observation.
+
+:::annotated-formula Coherence of Finite Observation and Truncation (`prefixCoherent`)
+$$
+\forall m\,n : \mathbb{N},\; m \le n \;\Longrightarrow\; \forall s : S,\; \underbrace{\mathsf{truncate}\,m\,(\mathsf{observe}\,\mathsf{step}\,n\,s)}_{\text{unfold $n$ layers, then cut to $m$}} \;=\; \underbrace{\mathsf{observe}\,\mathsf{step}\,m\,s}_{\text{directly observe $m$ layers}}
+$$
+1. **Induction target and generalization (`induction m generalizing n s`)**: Induct on the smaller budget $m$ while generalizing both $n$ and $s$, so the IH applies at reduced budget $n'$ across successor states $t$, $k(\mathsf{false})$, and $k(\mathsf{true})$.
+2. **Eliminating impossible budgets (`m + 1 ≤ 0`)**: In the `succ m'` step, $n = 0$ contradicts $m' + 1 \le 0$ (`omega`), forcing $n = n' + 1$ with $m' \le n'$.
+3. **Branchwise preservation (`read k`)**: Because no environment has been fixed yet, `read k` applies `ih n' hn` independently to both `k false` and `k true`, preserving the full response-indexed tree.
+:::
+
+:::diagram tb-4-itree-interaction
+Interaction Tree structure built from pure return `Ret`, internal step `Tau`, and response-branching external request `Vis e k`, alongside weak equivalence (`eutt`) compressing finite `Tau` delays while keeping `spin = Tau spin` distinct from `Ret`.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 <a id="한-겹의-관찰과-계속-계산"></a>
 
@@ -50,6 +92,17 @@ Assume $R(s,t)$ and induct on depth $n$. At $n=0$ both sides are cutoff markers.
 
 Conversely, define $R(s,t)$ itself as equality of the two observations for every $n$. Equality at depth 1 identifies each side’s constructor and, in the return and write cases, equates their numerical values. For a constructor with successor states choose any $n$ and strip that constructor from equality at depth $n+1$. For an internal step or write, this gives equality of the sole child prefixes. For a read, extract an equality for each of the false and true branches. Each equality holds for every $n$, so the corresponding successor pair satisfies $R$. This relation therefore meets the one-layer preservation condition of strong bisimulation. The argument does not carry over directly to observations that erase internal nodes, since those observations cannot recover whether the next internal steps match.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| Axis | Denotational Result/Log Function (TB-2) | Interaction Tree & Coalgebraic Prefix (TB-4) |
+| --- | --- | --- |
+| External inputs | Fixes inputs up front or records output logs only | Retains every environment response branch simultaneously via `read (Bool → S)` |
+| Internal steps & divergence | Nonterminating loops typically collapse into a single $\bot$ | Productively exposes `tau` layers one by one, separating finite delay from `spin` |
+| When effects are interpreted | Concrete monad (state, error, log) is baked into the denotation | Leaves events uninterpreted inside the tree so handlers can be swapped and layered later |
+| Equivalence criterion | Equality of final `(trace, outcome)` pairs | Agreement at all finite prefixes (strong bisimulation) or up to finite `tau` (weak) |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 <a id="작은-손계산과-유도"></a>
 
 ## Small Hand Calculations and Derivations
@@ -86,9 +139,27 @@ A return in a depth-1 observation means the return rule has already been reached
 
 For another counterexample, take a tree that writes 0 on false and 1 on true, and another with the outputs reversed. Their possible write values form the same set $\{0,1\}$ and their read requests have the same type. The response-to-output mapping differs. An environment answering false already distinguishes output 0 from output 1. Treating the read continuations as a set and forgetting response labels loses this distinction. The bisimulation premise that compares each branch preserves it.
 
+<!-- vnext-upgrade:scope-start -->
+
+| Dropped Premise | Where the Proof Breaks | Concrete Counterexample |
+| --- | --- | --- |
+| Conflate budget marker **`.cut` with `.ret 0`** | Cannot distinguish genuine termination from exhausted budget, breaking `prefixCoherent` | At depth $0$, `spin` appears to return $0$, equating an infinite silent loop with halting |
+| Collapse `read` continuation $k : \mathsf{Bool} \to S$ into an **unordered set** | Loses the mapping from environment answers to continuation branches | Writing $0$ on `false` / $1$ on `true` becomes indistinguishable from writing $1$ on `false` / $0$ on `true` |
+| Erase **`tau` greedily by unbounded recursion** without spending budget | Coalgebra productivity no longer guarantees termination of one observation step | Applying the eraser to `spin` diverges forever while chasing an external event that never arrives |
+
+<!-- vnext-upgrade:scope-end -->
+
 <a id="lean-검증"></a>
 
 ## Lean Verification
+
+<!-- vnext-upgrade:lean-start -->
+
+**Proof strategy.** The classic pitfall in `prefixCoherent` is inducting on the larger depth `n` or fixing state `s` up front. Because truncation is driven by the smaller budget `m`, and stepping one layer simultaneously decrements `n` and moves `s` to `t`, `k false`, or `k true`, always start with `induction m generalizing n s`. Splitting `n` into `zero` and `succ n` discharges the impossible `m + 1 ≤ 0` branch via `omega`, after which `cases hs : step s` and `simp [observe, hs, truncate, ih n hn]` close all four layer constructors uniformly.
+
+**Verified declarations (`PLDeep.TB4`)** · [`View`](../lean/PLDeep/TB4.lean#View) · [`Prefix`](../lean/PLDeep/TB4.lean#Prefix) · [`observe`](../lean/PLDeep/TB4.lean#observe) · [`truncate`](../lean/PLDeep/TB4.lean#truncate) · [`prefixCoherent`](../lean/PLDeep/TB4.lean#prefixCoherent) · [`echo`](../lean/PLDeep/TB4.lean#echo) · [`echoPrefix`](../lean/PLDeep/TB4.lean#echoPrefix) · [`spin`](../lean/PLDeep/TB4.lean#spin) · [`spinDepth`](../lean/PLDeep/TB4.lean#spinDepth)
+
+<!-- vnext-upgrade:lean-end -->
 
 In the [chapter module](../lean/PLDeep/TB4.lean), `View S` is a single layer specifying successors, and `Prefix` is a finite tree storing all branches. The following function always recurses at natural-number depth `n` even when the state changes, giving a clear termination argument.
 
@@ -113,6 +184,28 @@ theorem echoPrefix :
 <a id="연습"></a>
 
 ## Exercises
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise Board Proof Exercise · Prefix Truncation Coherence Across Response-Branching Read Nodes
+Given a coalgebra $\mathsf{step} : S \to \mathsf{View}(S)$ with $\mathsf{step}(s) = \mathsf{read}(k)$, use the induction hypothesis $\forall n'\,s',\; m' \le n' \to \mathsf{truncate}\,m'\,(\mathsf{observe}\,\mathsf{step}\,n'\,s') = \mathsf{observe}\,\mathsf{step}\,m'\,s'$ to prove $\mathsf{truncate}\,(m'+1)\,(\mathsf{observe}\,\mathsf{step}\,(n'+1)\,s) = \mathsf{observe}\,\mathsf{step}\,(m'+1)\,s$ from $m'+1 \le n'+1$.
+
+<details><summary>Hint</summary>
+
+Unfold `observe step (n'+1) s` one layer to expose `.read`, push `truncate (m'+1)` into both response subtrees, and note the two distinct state instantiations of $s'$ in the IH.
+
+</details>
+
+<details><summary>Proof outline</summary>
+
+1. Extract $m' \le n'$ from $m'+1 \le n'+1$.
+2. Since $\mathsf{step}(s)=\mathsf{read}(k)$, unfolding `observe` gives $\mathsf{Prefix.read}(\mathsf{observe}\,\mathsf{step}\,n'\,(k\,\mathsf{false}))\,(\mathsf{observe}\,\mathsf{step}\,n'\,(k\,\mathsf{true}))$.
+3. Unfold `truncate (m'+1)` to apply `truncate m'` to both children, then instantiate the universally quantified IH at $s' := k(\mathsf{false})$ and $s' := k(\mathsf{true})$ to match $\mathsf{observe}\,\mathsf{step}\,(m'+1)\,s$ (`prefixCoherent`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. Draw the depth-1 prefix of `echo`.
 

@@ -1,10 +1,52 @@
 # 연구 프로젝트: 작은 검증 컴파일러
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*이 장에서.* Part III · TB 심화 연구 트랙 (6/6장 · 완결 프로젝트). [TB-3](tb-3.md)의 작은걸음 전이 기계와 [TB-5](tb-5.md)의 함수형 실행기·번역 검증기를 하나의 검증 컴파일러 프로젝트로 통합해, 계속 코드·하단 스택 보존 정리(`compileSuffix`, `compilerCorrect`), 기본 컴파일러의 검증기 자동 통과(`validatesCompiler`), 상수 접기 최적화 컴파일러 정확성(`optimizedCorrect`), 결정적 작은걸음 경로와 함수 실행의 일치(`targetDeterministic`, `targetRunPath`)를 완결한다.
+
+*선수 지식.* [TB-3 합성적 의미론과 시뮬레이션](tb-3.md)의 `compile`, `Target`, `Star`와 [TB-5 검증된 컴파일과 번역 검증](tb-5.md)의 `run`, `normalize`, `symbolic`, `validate`를 직접 import해 사용한다.
+
+*이어지는 내용.* 이 장으로 43장 본편 여정이 완결된다. 명령 확장·최대 스택 깊이 상한·분기 오프셋 컴파일 등 연구 프로젝트 확장은 별책 연습과 [`FinalLab.lean`](../lean/PLDeep/Labs/FinalLab.html)으로 이어진다.
+:::
+
+**Lean 4** · [`PLDeep.TB6`](../lean/PLDeep/TB6.html) ([`.lean`](../lean/PLDeep/TB6.lean) · 선언 9개 · `sorry` 0) · [연습 답안](../lean/PLDeep/Solutions/TB6.html) · [별책 추가 연습](../workbook/tb-6.md)
+
+:::key-terms
+| 용어 | 기호 | 핵심 의미 | Lean 4 형식화 |
+| --- | --- | --- | --- |
+| 계속 코드 일반화 (continuation suffix) | $\mathsf{run}_\rho(\mathsf{compile}(e) \mathbin{++} k, s) = \mathsf{run}_\rho(k, \mathsf{eval}_\rho(e) :: s)$ | 번역된 코드 뒤에 임의 명령 리스트 $k$가 붙어도 값 하나만 얹고 $k$로 정확히 진입 | `compileSuffix`, `symbolicSuffix` |
+| 스택 하단 보존 (bottom-stack preservation) | $\forall s,\; \mathsf{run}_\rho(\mathsf{compile}(e), s) = \mathsf{some}(\mathsf{eval}_\rho(e) :: s)$ | 기존 스택 $s$의 값을 파괴하거나 더럽히지 않고 꼭대기에 결과 하나만 추가 | `compilerCorrect` ($k = []$) |
+| 최적화 패스 합성 (optimizing pass composition) | $\mathsf{compileFolded}(e) := \mathsf{compile}(\mathsf{normalize}(e))$ | 소스 정규화 건전성과 기본 컴파일러 정확성 두 정리를 합성해 최적화 코드 검증 | `compileFolded`, `optimizedCorrect` |
+| 작은걸음-함수 동치 (relational-functional bridge) | $a \to_{T,\rho}^* b \Rightarrow \mathsf{run}_\rho(a.1, a.2) = \mathsf{run}_\rho(b.1, b.2)$ | 결정적 전이 경로를 따라 함수 실행 결과가 불변임을 보여 두 의미론을 통합 | `targetDeterministic`, `targetRunStep`, `targetRunPath` |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 ## 이 장에서 할 일
 
 앞 장에서 만든 전방 시뮬레이션과 번역 검증기를 한 프로젝트에 연결한다. 자연수 식을 스택 기계 명령으로 컴파일하고, 어떤 초기 스택에 두어도 기존 값을 보존하면서 천장에 결과 하나를 올린다는 정리를 증명한다. 이후 상수 접기 최적화를 합성하고, 실행 함수와 작은걸음 실행의 결과가 맞는지 확인한다. 트랙 B의 프로젝트는 여러 주에 걸쳐 반복할 수 있다. 한 주 10시간을 기준으로 2시간은 문법과 명세, 2시간은 코드 이어 붙이기와 손계산, 2시간은 증명의 양화, 3시간은 Lean과 연습, 1시간은 최적화와 추가 기능의 검증 범위를 기록하는 데 쓴다.
 
 ## 원리
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**작은 예로 먼저 보기.** $\rho(0)=10$, 초기 하단 스택 $s=[99,78]$, 계속 코드 $k=[\mathsf{push}\,1, \mathsf{sub}]$에서 $e = x_0 - (6 - 2)$를 보자. 최적화 전 코드는 5단계로 $[6, 99, 78]$을 만든 뒤 $k$로 넘어가 $[5, 99, 78]$에 도달하고, `compileFolded e`인 `load 0; push 4; sub`는 3단계 만에 똑같은 중간 경계 $[6, 99, 78]$을 만들어 $k$에 넘긴다. 하단 $[99,78]$은 두 실행 내내 손상되지 않고 그대로 보존된다.
+
+:::annotated-formula 계속 코드·스택 일반화 컴파일 정확성과 최적화 합성 (`compileSuffix`, `optimizedCorrect`)
+$$
+\underbrace{\mathsf{run}_\rho(\mathsf{compile}(e) \mathbin{++} \mathit{tail},\; s) = \mathsf{run}_\rho(\mathit{tail},\; \mathsf{eval}_\rho(e) :: s)}_{\text{\texttt{compileSuffix} (식 귀납, $\forall \mathit{tail}, s$)}} \;\xrightarrow{\mathit{tail}=[],\; e \mapsto \mathsf{normalize}(e)}\; \underbrace{\mathsf{run}_\rho(\mathsf{compileFolded}(e),\; s) = \mathsf{some}(\mathsf{eval}_\rho(e) :: s)}_{\text{\texttt{optimizedCorrect} (\texttt{compilerCorrect} + \texttt{normalizeSound})}}
+$$
+1. **두 귀납 가설의 연쇄 배선 (`sub l r`)**: `(compile l ++ compile r ++ [sub]) ++ tail`을 `compile l ++ (compile r ++ (sub :: tail))`로 다시 묶으면, `ihL`이 왼쪽 코드를 처리해 스택을 `eval ρ l :: s`로 바꾸고 `ihR`가 그 새 스택 위에서 오른쪽 코드를 처리해 `eval ρ r :: eval ρ l :: s`를 `sub :: tail` 앞에 정확히 놓는다.
+2. **계속 코드 실패까지 포함하는 강한 등식**: 우변 `run ρ tail (eval ρ e :: s)`가 `none`이어도 좌변이 똑같이 `none`이 되며, `tail = []`를 대입하는 순간 `run ρ [] _ = some _`으로 컴파일 구간의 무실패 종료(`compilerCorrect`)가 도출된다.
+3. **모듈식 검증 파이프라인 (`optimizedCorrect`, `validatesCompiler`)**: 최적화 컴파일러는 귀납을 다시 돌지 않고 `compilerCorrect`와 `normalizeSound` 두 줄(`rw`)로 증명되며, 같은 접미 귀납을 기호 스택에 적용한 `symbolicSuffix`는 `validate e (compile e) = true`를 즉시 산출한다.
+:::
+
+:::diagram tb-6-stack-compiler
+`compile (l - r) ++ tail`을 임의의 하단 스택 `s`에서 실행할 때 왼쪽 식 평가 후 `eval l :: s`, 오른쪽 식 평가 후 `eval r :: eval l :: s`, `sub` 실행 후 `(eval l - eval r) :: s`를 거쳐 계속 코드 `tail`로 정확히 이어지는 스택 불변식(`compileSuffix`).
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 ### 문법, 환경, 명령
 
@@ -41,6 +83,17 @@ $$
 
 기호 실행에서도 계속 코드 명세를 만들 수 있다. 이때는 기호 스택에 소스의 평가값 대신 정규화한 식을 올린다. 하위 식 둘을 실행한 다음 `sub`에서 `foldSub`를 실행하면 $\mathsf{normalize}$의 차 가지와 정확히 같은 식이 된다. 이 등식을 빈 기호 스택과 빈 계속 코드에 적용하면 정규화한 원식 하나가 남고, 원래 컴파일러의 승인 등식 `validate e (compile e) = true`를 얻는다. 최적화한 코드의 승인까지 주장하려면 정규화 결과에 다시 정규화를 적용해도 구조적으로 같다는 정리를 별도로 사용해야 한다. 검증기가 임의 후보에 대해 정밀한 의미 등식 결정기가 아니어도, 이 컴파일러가 생성한 코드가 승인된다는 성질을 따로 증명할 수 있다. 다른 최적화기가 보내는 결과도 같은 방식으로 증명할 수 있는지 확인하려면 그 최적화가 검증기의 정규형이 포착하는 규칙 안에 있는지 살펴야 한다.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| 비교 축 | 관계형 작은걸음 명세 (`TB3.compiledTrace`) | 함수형 계속 코드 명세 (`TB6.compileSuffix`) |
+| --- | --- | --- |
+| 실행 정의 형태 | 귀납 전이 관계 `Target ρ : Config → Config → Prop`의 폐포 `Star` | 전역 종료 계산 함수 `run ρ : List Instr → Stack → Option Stack` |
+| 비결정성·막힘 표현 | 전이 부재(stuck)와 다중 분기 비결정성을 자연스럽게 표현 (`targetDeterministic` 별도 증명) | 함수 정의 자체가 결정성을 내장하며 막힘을 `none` 값으로 명시 반환 |
+| 뒷코드 합성 방식 | 경로의 모든 상태 코드 뒤에 `tail`을 덧붙이는 프레임 보조정리가 추가로 필요 | 귀납 명제에 `++ tail`을 처음부터 넣어 `rw [ihL, ihR]` 두 번으로 즉시 합성 |
+| 두 의미론의 연결 | `compiledTrace`가 정상 종료 도달 경로 존재를 공급 | `targetRunPath`가 `Star` 경로 양 끝의 `run` 등식을 이어 함수 결과와 일치시킴 |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 ## 작은 손계산과 유도
 
 $\rho(0)=10$, $e=\mathsf{var}(0)-(6-2)$, 스택 $s=[99,78]$라 하자. 소스의 내부 차는 4, 바깥 차는 6이다. 컴파일러는 `load 0; push 6; push 2; sub; sub`를 낸다. 타깃 실행에서 스택은 $[10,99,78]$, $[6,10,99,78]$, $[2,6,10,99,78]$, $[4,10,99,78]$, $[6,99,78]$ 순이다. 계속 코드에 `push 1; sub`를 붙이면 마지막 두 단계에서 $[1,6,99,78]$을 거쳐 $[5,99,78]$이 된다. 정리 우변도 처음부터 $[6,99,78]$에 같은 계속 코드 두 개를 실행한 결과다.
@@ -69,7 +122,25 @@ $\rho(0)=10$, $e=\mathsf{var}(0)-(6-2)$, 스택 $s=[99,78]$라 하자. 소스의
 
 시작 스택을 $[4]$로 바꾸면 식 컴파일은 $[0,4]$을 만든다. 뒤 코드의 뺄셈은 $4-0$을 계산해서 최종 스택을 $[4]$로 만든다. 계속 코드가 기존 스택 값을 사용했으므로, 식의 값 하나를 유지하면서 원래 스택을 보존한다는 주장을 전체 결합 코드의 결과에 요구할 수는 없다. 그 보존은 식 부분이 끝난 시점의 상태에 관한 계약이다. 이후의 효과는 오른쪽의 $\mathsf{run}$에 적힌 계속 코드가 결정한다.
 
+<!-- vnext-upgrade:scope-start -->
+
+| 제거한 전제 | 증명에서 깨지는 지점 | 구체적 반례 |
+| --- | --- | --- |
+| 초기 스택을 **`s = []`로 고정**하고 귀납 시도 | `sub l r`의 오른쪽 식 `r`이 비어 있지 않은 스택 `[eval ρ l]`에서 시작해 `ihR` 적용 불가 | 기존 스택을 통째로 비우고 값 하나만 올리는 파괴적 명령도 빈 스택 명세는 통과해 버림 |
+| 계속 코드 **`++ tail` 일반화 생략** (`run ρ (compile e) s`만 귀납) | `compile l ++ compile r ++ [sub]`의 앞부분 `compile l`만 따로 떼어 `run`을 계산할 규칙 부재 | 연결된 코드 중간에서 `compile l` 단독 정리를 `rw`로 밀어 넣을 수 없어 귀납 단계가 즉시 정지 |
+| `sub`의 스택 팝 순서를 **`l :: r :: s`로 뒤집음** | `ihL`, `ihR` 직후 스택 `eval ρ r :: eval ρ l :: s`에서 `eval ρ r - eval ρ l`을 계산해 `rfl` 실패 | $e = 8 - 3$에서 소스는 $5$지만 타깃 `push 8; push 3; sub`가 $3 - 8 = 0$을 반환 |
+
+<!-- vnext-upgrade:scope-end -->
+
 ## Lean 검증
+
+<!-- vnext-upgrade:lean-start -->
+
+**증명 전략.** 스택 컴파일러 증명의 핵심 기술은 **정리 문장 강화(strengthening the induction hypothesis)**다. 최종 목표 `compilerCorrect`에는 `tail`이 없지만, 직접 증명하려 하지 말고 `compile e ++ tail`과 임의 스택 `s`에 대한 `compileSuffix`를 먼저 세운 뒤 `induction e generalizing tail s`를 실행한다. 그러면 `sub l r` 분기에서 `List.append_assoc`과 `List.singleton_append`로 리스트 괄호만 오른쪽으로 정리했을 때 `rw [ihL, ihR]`와 `rfl`만으로 증명이 끝난다. 똑같은 패턴을 기호 실행 `symbolic`에 복제하면 `symbolicSuffix`와 `validatesCompiler`가 그대로 따라 나오고, 최적화 정리는 새 귀납 없이 기존 정리들의 대수적 합성(`rw`)으로 마감한다.
+
+**검증된 선언 (`PLDeep.TB6`)** · [`compileSuffix`](../lean/PLDeep/TB6.lean#compileSuffix) · [`compilerCorrect`](../lean/PLDeep/TB6.lean#compilerCorrect) · [`symbolicSuffix`](../lean/PLDeep/TB6.lean#symbolicSuffix) · [`validatesCompiler`](../lean/PLDeep/TB6.lean#validatesCompiler) · [`compileFolded`](../lean/PLDeep/TB6.lean#compileFolded) · [`optimizedCorrect`](../lean/PLDeep/TB6.lean#optimizedCorrect) · [`targetDeterministic`](../lean/PLDeep/TB6.lean#targetDeterministic) · [`targetRunStep`](../lean/PLDeep/TB6.lean#targetRunStep) · [`targetRunPath`](../lean/PLDeep/TB6.lean#targetRunPath)
+
+<!-- vnext-upgrade:lean-end -->
 
 [장 모듈](../lean/PLDeep/TB6.lean)은 `TB3`의 문법·컴파일·전이와 `TB5`의 실행·정규화·기호 실행을 재사용한다. 증명의 핵심인 아래 정리에서 `induction e generalizing tail s`가 뒤 코드와 스택을 바꿔 양쪽 귀납 가정을 쓰도록 한다. 리스트 단일 원소 연결은 `List.singleton_append`로 머리 명령을 드러낸다. 그 다음 첫 `rw`는 왼쪽 코드, 다음 `rw`는 오른쪽 코드 정리를 적용한다. 마지막 `rfl`에서 `sub` 명령과 소스 뺄셈이 같은 계산으로 줄어든다.
 
@@ -95,6 +166,28 @@ theorem targetRunPath {ρ : Env} {a b} (h : Star (Target ρ) a b) :
 ```
 
 ## 연습
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise 칠판 증명 과제 · 계속 코드·스택 일반화를 이용한 `compileSuffix`와 `optimizedCorrect` 완전 증명
+$\mathsf{compile}(l-r) = \mathsf{compile}(l) \mathbin{++} \mathsf{compile}(r) \mathbin{++} [\mathsf{sub}]$와 $\mathsf{run}_\rho(\mathsf{sub}::k,\; r::l::s) = \mathsf{run}_\rho(k,\; (l-r)::s)$를 사용하여, (1) 모든 $e, \mathit{tail}, s$에 대해 $\mathsf{run}_\rho(\mathsf{compile}(e) \mathbin{++} \mathit{tail}, s) = \mathsf{run}_\rho(\mathit{tail}, \mathsf{eval}_\rho(e) :: s)$임을 증명하고, (2) 이로부터 $\mathsf{normalize}$의 건전성을 결합해 $\mathsf{run}_\rho(\mathsf{compile}(\mathsf{normalize}(e)), s) = \mathsf{some}(\mathsf{eval}_\rho(e) :: s)$를 유도하라.
+
+<details><summary>힌트</summary>
+
+$l - r$ 단계에서 $\mathrm{IH}_l$에 넘길 $(\mathit{tail}_1, s_1)$과 $\mathrm{IH}_r$에 넘길 $(\mathit{tail}_2, s_2)$ 쌍을 각각 명시적으로 적고, 마지막에 $\mathit{tail} = []$를 먼저 대입한 뒤 $e$ 자리에 $\mathsf{normalize}(e)$를 대입하라.
+
+</details>
+
+<details><summary>증명 개요</summary>
+
+1. 식 $e$에 귀납하되 $P(e) := \forall \mathit{tail}\,s,\; \mathsf{run}_\rho(\mathsf{compile}(e)\mathbin{++}\mathit{tail}, s) = \mathsf{run}_\rho(\mathit{tail}, \mathsf{eval}_\rho(e)::s)$로 세운다; 리터럴과 변수는 `run` 한 단계 정의로 즉시 성립한다.
+2. 차 $l-r$에서 리스트 결합법칙으로 코드를 $\mathsf{compile}(l) \mathbin{++} (\mathsf{compile}(r) \mathbin{++} (\mathsf{sub} :: \mathit{tail}))$로 묶고, $\mathrm{IH}_l$에 $(\mathsf{compile}(r) \mathbin{++} (\mathsf{sub}::\mathit{tail}),\; s)$를, 이어 $\mathrm{IH}_r$에 $(\mathsf{sub}::\mathit{tail},\; \mathsf{eval}_\rho(l)::s)$를 적용하면 $\mathsf{run}_\rho(\mathsf{sub}::\mathit{tail},\; \mathsf{eval}_\rho(r)::\mathsf{eval}_\rho(l)::s) = \mathsf{run}_\rho(\mathit{tail},\; \mathsf{eval}_\rho(l-r)::s)$가 된다 (`compileSuffix`).
+3. $\mathit{tail} = []$를 대입해 $\mathsf{compilerCorrect}$를 얻은 뒤 $e := \mathsf{normalize}(e)$에 적용하고 `normalizeSound`로 $\mathsf{eval}_\rho(\mathsf{normalize}(e)) = \mathsf{eval}_\rho(e)$를 치환해 닫는다 (`optimizedCorrect`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. 처음부터 스택이 $[17]$일 때 $3-9$의 코드와 최종 스택을 적어라.
 

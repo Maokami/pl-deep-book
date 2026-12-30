@@ -1,10 +1,52 @@
 # 고급 논리적 관계
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*이 장에서.* Part III · 심화 연구 트랙 TB (1/6장). 재귀 타입($\mu X.T$)의 반변 자기 참조와 고차 저장소의 순환 의존을 관찰 단계 예산(step-indexing)과 Kripke 가능 세계($W \sqsubseteq W'$)로 정초화하고, 지연 계산(`Delay`, `Returns`) 위의 단계 근사 관계(`Approx`)에서 하향 닫힘(`down`), 한 걸음 보존(`tickBoth`), 경계 분리(`atOne`), 전 지표 극한 동치(`allIndices`)를 증명한다.
+
+*선수 지식.* [M4-1 문맥 동치](m4-1.md)와 [M4-2 논리적 관계와 정규화](m4-2.md)의 타입 구조 논리적 관계, 그리고 [W04 커리–하워드와 직관주의 논리](w04.md)의 Kripke 가능 세계 단조성을 바탕으로 한다.
+
+*이어지는 내용.* [TB-2 표시 의미론과 효과 심화](tb-2.md)에서 출력 트레이스와 예외를 결합한 효과 언어의 합성성, 계산적 적합성, 완전 추상성의 경계를 다룬다.
+:::
+
+**Lean 4** · [`PLDeep.TB1`](../lean/PLDeep/TB1.html) ([`.lean`](../lean/PLDeep/TB1.lean) · 선언 7개 · `sorry` 0) · [연습 답안](../lean/PLDeep/Solutions/TB1.html) · [별책 추가 연습](../workbook/tb-1.md)
+
+:::key-terms
+| 용어 | 기호 | 핵심 의미 | Lean 4 형식화 |
+| --- | --- | --- | --- |
+| 단계 인덱싱 (step-indexing) | $\mathcal{V}_{n+1}(\mathsf{fold}\,v, \mathsf{fold}\,v') \iff \mathcal{V}_n(v, v')$ | 펼친 타입 $T[\mu X.T/X]$가 커져도 실행 한 걸음 비용에 맞춰 지표 $n+1 \to n$을 줄여 정초 귀납 보장 | `Delay`, `Returns`, `Approx` |
+| 하향 닫힘 (downward closure) | $m \le n \land E_n(l,r) \Rightarrow E_m(l,r)$ | 큰 관찰 예산 $n$ 안에서 구별되지 않는 계산 쌍은 더 작은 예산 $m$에서도 구별되지 않음 | `down`, `tickBoth` |
+| Kripke 세계와 세계 약화 (Kripke world) | $W \sqsubseteq W' \Rightarrow \mathcal{V}_n^W(v,v') \to \mathcal{V}_n^{W'}(v,v')$ | 새 셀 쌍 할당으로 확장된 미래 세계에서도 기존 값·참조·함수 관계가 단조롭게 유지됨 | 함수 관계의 $\forall W' \sqsupseteq W$ 양화 |
+| 전 지표 극한과 문맥 근사 (all-index limit) | $(\forall n,\; E_n(l,r)) \iff (\forall k\,v,\; l \Downarrow_k v \to \exists j,\; r \Downarrow_j v)$ | 임의의 길이 $k$ 종료 관찰에 예산 $n := k+1$을 대입해 유한 지표 모사를 전역 종료 근사로 결합 | `allIndices`, `atOne` |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 ## 이 장에서 할 일
 
 [논리적 관계](m4-2.md)는 타입 구조에 따라 값과 계산의 의미를 정의한다. 재귀 타입이나 고차 저장을 넣으면 타입의 의미를 정의하는 도중 같은 정의를 다시 호출해야 하는 경우가 생긴다. 이 장은 관찰할 수 있는 실행 단계 수를 줄여 재귀를 정당화하는 방법과, 저장 할당을 따라 의미의 가정을 확장하는 방법을 다룬다. 10시간 중 2시간은 관계의 기본 정리와 문맥 근사 복습, 2시간은 인덱스가 있는 검사의 계산, 2시간은 재귀·저장 모델, 3시간은 Lean과 연습, 1시간은 관계에 필요한 단조성 방향을 정리하는 데 쓴다.
 
 ## 원리
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**작은 예로 먼저 보기.** 한 걸음 뒤 `7`을 내는 $l = \mathsf{tick}(\mathsf{done}\,7)$과 발산하는 $r = \mathsf{diverge}$를 비교해 보자. 지표 $n = 0$에서는 $k < 0$인 자연수가 없어 공허하게 관련되고, 지표 $n = 1$에서도 시험 대상은 $k = 0$뿐인데 $l$은 최소 $1$걸음이 필요해 $0$단계 종료가 없으므로 여전히 `Approx 1 l r`이 성립한다! 하지만 $n = 2$로 올리는 순간 $k = 1 < 2$ 관찰이 허용되어 $l$의 `Returns l 1 7`을 $r$이 모사하지 못하고 `¬ Approx 2 l r`로 갈라진다(`atOne`).
+
+:::annotated-formula 비대칭 단계 인덱스 계산 근사와 전 지표 극한 동치 (`Approx`, `allIndices`)
+$$
+\mathrm{Approx}\,n\,l\,r \;:=\; \forall k\,v,\; \overbrace{k < n}^{\text{(1) 왼쪽 관찰 예산}} \to \mathrm{Returns}\,l\,k\,v \to \underbrace{\exists j,\; \mathrm{Returns}\,r\,j\,v}_{\text{(2) 오른쪽 단계 수 } j \text{ 비제약}} \qquad (\forall n,\; \mathrm{Approx}\,n\,l\,r) \;\Longleftrightarrow\; (\forall k\,v,\; \mathrm{Returns}\,l\,k\,v \to \exists j,\; \mathrm{Returns}\,r\,j\,v)
+$$
+1. **비대칭 예산 (① vs ②)**: 단계 상한 $k < n$은 관찰 대상인 왼쪽 실행 $l$에만 걸리고 오른쪽 종료 길이 $j$는 자유롭게 존재 양화되므로, 단계 수를 늘리거나 줄이는 최적화도 결과값이 같으면 근사를 만족한다.
+2. **하향 닫힘과 지연 보존 (`down`, `tickBoth`)**: $m \le n$이면 $k < m \le n$에 의해 `Approx n l r → Approx m l r`이 성립하고, 양쪽에 `tick`을 붙이면 $k'+1 < n+1$에서 $k' < n$을 꺼내 안쪽 증인 $j$를 $j+1$로 올린다.
+3. **전 지표 결합 (`allIndices`)**: 모든 자연수 $n$에서 `Approx n l r`이 성립하면 임의의 $k$단계 종료에 대해 $n := k + 1$($k < k + 1$)을 골라 오른쪽 종료 증인을 즉시 복원한다.
+:::
+
+:::diagram tb-1-kripke-step-index
+힙 할당에 따라 미래 세계 $W \sqsubseteq W'$로 나아가는 세계 약화 단조성(가로 축)과, 재귀 펼침이나 지연 한 걸음(`tick`)을 소비할 때 관찰 예산 $n \to n-1$을 낮춰 비정초 자기 참조 순환을 끊는 하향 닫힘 단계 인덱싱(세로 축)의 2차원 논리적 관계 구조.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 두 닫힌 계산 $e,e'$의 문맥 근사(contextual approximation)를 생각하자. 적절한 타입의 임의의 닫는 관찰 문맥 $C$에 대해 $C[e]$가 관찰 값 $v$로 끝나면 $C[e']$도 같은 관찰을 허용한다는 방식이다. 결과 타입에서 종료만 관찰한다면 관찰 값 대신 종료 여부만 비교한다. 논리적 관계(logical relation)는 모든 문맥을 직접 열거하는 대신, 타입의 생성자마다 해당 값이 어떤 사용 조건에서 관련되는지를 정한다. 정수는 값의 동일성, 쌍은 두 성분의 관련성, 함수는 관련된 입력을 받아 관련된 출력을 내는지 검사한다. 계산 관계와 값 관계를 두어 함수 본체의 계산을 값의 성질과 연결한다.
 
@@ -31,6 +73,17 @@
 정상값이 이미 들어 있는 항 $v$는 0단계에 값을 드러낸다. 정수의 값 관계 $V_n$은 모든 인덱스에서 두 수가 같은지 비교한다. 계산 관계의 지표 0에서는 왼쪽의 종료를 시험하는 조건 $k<0$이 성립할 수 없으므로 어떤 두 계산도 관련된다. 따라서 $E_0(3,4)$가 성립하더라도 값 관계 $V_0(3,4)$는 성립하지 않는다. $E_1(3,4)$에 이르면 $k=0$을 시험하여 거부한다. 값 관계를 재귀적으로 정의할 때 0에 어떤 의무를 남길지는 타입마다 정하지만, 계산 단계의 경계는 실행 판단의 숫자로 정한다.
 
 문맥에서 계산을 순차로 쓸 때는 관찰 예산을 남은 계산에 넘겨야 한다. 예를 들어 $p\mathbin{\gg=}f$의 왼쪽 전체 실행에서 $p$가 $i$단계 만에 $a$를 내고, 뒤의 $f(a)$가 $j$단계 만에 결과를 낸다고 하자. 여기서는 전환 자체에는 비용이 없다고 정해 전체 비용을 $i+j$로 센다. $i+j<n$이면 먼저 $i<n$이므로 $p$의 계산 관계를 쓸 수 있다. 오른쪽 앞 계산의 결과 $a'$를 얻고, 출력 값 관계 $V_{n-i}(a,a')$를 확보한다. 관련 입력에서 후속 계산이 관련된다는 가정을 이 남은 지표에 적용하면 $E_{n-i}(f(a),g(a'))$다. 이제 $j<n-i$이므로 오른쪽 후속 계산의 종료 증인이 나온다. 오른쪽 앞 실행과 오른쪽 후속 실행을 붙이면 전체 오른쪽 종료를 얻는다. 언어가 바인드 자체에 한 단계를 청구한다면 $n-i-1$로 조정하여 두 번째 부등식을 다시 확인해야 한다. 이 작은 유도는 인덱스 감소가 의미론에 적힌 실행 비용에서 나온다는 점을 보여 준다.
+
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| 비교 축 | 타입 구조 논리적 관계 (M4-2: STLC · System F) | Kripke × 단계 인덱스 논리적 관계 (TB-1: $\mu X.T$ · 고차 힙) |
+| --- | --- | --- |
+| 정초 귀납을 보장하는 척도 | **타입 구문 크기** ($A \to B$에서 $A, B$가 부분 타입) | **1차: 관찰 예산 $n \in \mathbb{N}$**, 2차: 고정된 $n$에서의 타입 구조 |
+| 재귀 타입 $\mu X.(X \to \mathsf{Nat})$ | 펼친 타입이 더 커지고 $X$가 반변 위치라 정의 불능 | `unfold(fold v) → v`의 1단계 비용으로 $\mathcal{V}_{n+1}$을 $\mathcal{V}_n$으로 낮춰 정초 정의 |
+| 가변 힙과 동적 참조 할당 | 순수 닫힌 값만 다루므로 새 주소 할당 표현 불가 | 세계 확장 $W \sqsubseteq W'$와 미래 세계 양화 $\forall W' \sqsupseteq W$로 동적 할당 수용 |
+| 고정 지표에서의 추이성 | 지표가 없어 값·문맥 관계 추이성이 직접 성립 | 고정 지표 `Approx 1`에서는 추이성 불성립; 전 지표 극한 `∀ n`에서 회복 |
+
+<!-- vnext-upgrade:principles-bottom-end -->
 
 ## 작은 손계산과 유도
 
@@ -64,7 +117,25 @@ $l=\mathsf{tick}(\mathsf{done}\,7)$, $r=\mathsf{diverge}$를 잡자. $E_0$에서
 
 발산과 잘못 멈춘 상태도 종료 관찰만으로는 구별되지 않을 수 있다. 왼쪽을 스스로 계속 움직이는 상태로, 오른쪽을 반환도 전이도 할 수 없는 상태로 놓으면 두 상태 모두 정상 종료 관찰이 없다. 따라서 이 장의 종료 근사에는 양 방향으로 관련된다. 타입 안전성까지 의미 관계에서 얻으려면, 인덱스 안에서 잘못 멈춘 상태에 이르지 않는다는 안전 조건을 추가하거나 오류를 독립된 관찰로 넣어야 한다. 지표를 아무리 늘려도 관찰 종류에 없는 실패는 새롭게 나타나지 않는다.
 
+<!-- vnext-upgrade:scope-start -->
+
+| 제거한 전제 | 증명에서 깨지는 지점 | 구체적 반례 |
+| --- | --- | --- |
+| 재귀 타입 $\mu X.T$ 펼침에서 지표를 $n+1 \to n$으로 줄이지 않고 $n$ 유지 | 펼친 타입 $T[\mu X.T/X]$가 더 작지 않아 관계 정의의 정초 귀납 붕괴 | $\mu X.X$나 $\mu X.(X \to \mathsf{Nat})$이 같은 지표에서 자기 자신을 호출해 순환 모순 |
+| 오른쪽 종료에도 왼쪽과 똑같은 단계 상한 $j < n$ 부과 | 단계 수가 늘어나는 의미 보존 변환에서 `Approx` 성립 실패 | $n = 1$에서 `done 7`(0단계)과 `tick (done 7)`(1단계)이 같은 값 `7`을 내는데도 배제됨 |
+| Kripke 세계에서 주소 대응의 일대일(별칭 보존) 조건 제거 | 한쪽만 별칭인 참조 쌍에 쓰기 후 읽기를 수행하면 힙 만족 보존 실패 | $(2,7), (2,8)$ 등록 후 첫 참조에 `1`을 쓰고 둘째를 읽으면 왼쪽은 `1`, 오른쪽은 `0` 반환 |
+
+<!-- vnext-upgrade:scope-end -->
+
 ## Lean 검증
+
+<!-- vnext-upgrade:lean-start -->
+
+**증명 전략.** 단계 인덱스 증명은 **산술 부등식 전달**과 **`Returns` 유도 역전(inversion)** 두 동작으로 조립된다. 하향 닫힘 `down`은 `k < m`과 `m ≤ n`을 `Nat.lt_of_lt_of_le`로 이어 원래 `Approx n` 가정에 넘긴다. 한 걸음 보존 `tickBoth`는 왼쪽 반환 증거 `ret : Returns (.tick l) k v`를 `cases ret`으로 역전해 `k = k' + 1`과 안쪽 반환 `inner : Returns l k' v`를 꺼낸 뒤, `Nat.lt_of_succ_lt_succ`로 부등식 양변의 `+ 1`을 소거해 안쪽 증인 `⟨j, out⟩`를 얻고 `⟨j + 1, .tick out⟩`로 재조립한다. 마지막으로 `allIndices`의 정방향은 목표 종료 길이 `k`보다 딱 하나 큰 지표 `n := k + 1`(`Nat.lt_succ_self k`)을 골라 한 줄로 닫는다.
+
+**검증된 선언 (`PLDeep.TB1`)** · [`Delay`](../lean/PLDeep/TB1.lean#Delay) · [`Returns`](../lean/PLDeep/TB1.lean#Returns) · [`Approx`](../lean/PLDeep/TB1.lean#Approx) · [`down`](../lean/PLDeep/TB1.lean#down) · [`tickBoth`](../lean/PLDeep/TB1.lean#tickBoth) · [`allIndices`](../lean/PLDeep/TB1.lean#allIndices) · [`atOne`](../lean/PLDeep/TB1.lean#atOne)
+
+<!-- vnext-upgrade:lean-end -->
 
 [장 모듈](../lean/PLDeep/TB1.lean)의 `Delay`는 종료값, 지연, 종료 증명이 없는 발산 표식으로 이루어진다. `Returns`의 단계 수는 `done`에서 0이고 `tick`에서 하나 늘어난다. 아래 관계에서는 오른쪽 종료의 인덱스를 존재 양화하므로 왼쪽의 사용량과 다를 수 있다.
 
@@ -83,6 +154,29 @@ theorem allIndices {l r : Delay} :
 ```
 
 ## 연습
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise 칠판 증명 과제 · 지연 보존(`tickBoth`)과 전 지표 극한 동치(`allIndices`) 칠판 증명
+`Approx n l r := ∀ k v, k < n → Returns l k v → ∃ j, Returns r j v` 정의로부터 (1) `Approx n l r → Approx (n + 1) (.tick l) (.tick r)`와 (2) `(∀ n, Approx n l r) ↔ (∀ k v, Returns l k v → ∃ j, Returns r j v)`를 빈 종이에 증명하라.
+
+<details><summary>힌트</summary>
+
+(1)에서는 `Returns (.tick l) k v`를 생성할 수 있는 유일한 규칙이 `Returns.tick`뿐임을 역전해 $k = k' + 1$을 꺼내고, (2)의 좌→우 방향에서는 주어진 종료 단계 $k$에 맞춰 어느 지표 $n$을 대입해야 $k < n$이 자동으로 참이 되는지 선택하라.
+
+</details>
+
+<details><summary>증명 개요</summary>
+
+1. (`tickBoth`) 가정 `h : Approx n l r`, `bound : k < n + 1`, `ret : Returns (.tick l) k v`를 도입한다. `ret`을 역전하면 유일한 생성자 `Returns.tick`으로부터 $k = k' + 1$과 `inner : Returns l k' v`를 얻는다.
+2. $k' + 1 < n + 1$에서 $k' < n$을 얻어 `h k' v`에 `inner`와 함께 적용하면 오른쪽 증인 `⟨j, out⟩`(`Returns r j v`)이 나오고, `Returns.tick out`으로 감싸 증인 `⟨j + 1, .tick out⟩`을 제시한다.
+3. (`allIndices` 좌→우) 임의의 $k, v$와 `ret : Returns l k v`가 주어지면 전칭 가정 `h`에 지표 $n := k + 1$을 대입한다. $k < k + 1$이 항상 성립하므로 `h (k + 1) k v`가 곧바로 `∃ j, Returns r j v`를 돌려준다.
+4. (`allIndices` 우→좌) 임의의 $n, k, v$, `k < n`, `ret`을 받은 뒤 예산 가정을 버리고 우변 가정 `h k v ret`을 그대로 적용한다.
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. $E_0(l,r)$가 임의의 계산 쌍에서 성립하는 이유를 적어라.
 

@@ -3,11 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lean workbook</title>
+  <title>Lean workbook · The Mathematics of Reading Programs</title>
+  <script>
+    // Honor an explicit 3-mode reader theme, otherwise follow the OS.
+    function syncTheme() {
+      try {
+        const raw = localStorage.getItem('pl-reader:theme');
+        const mode = raw ? JSON.parse(raw) : localStorage.getItem('pl-deep-book-theme');
+        const dark = mode === 'dark' || (!['light', 'dark'].includes(mode) && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.style.colorScheme = ['light', 'dark'].includes(mode) ? mode : '';
+        document.documentElement.toggleAttribute('data-textbook-dark', dark && !matchMedia('(forced-colors: active)').matches);
+      } catch { /* System preference also works without storage. */ }
+    }
+    syncTheme();
+    addEventListener('storage', syncTheme);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  </script>
   <link rel="stylesheet" href="workbook-views.css">
   <script type="module" src="workbook-views.mjs"></script>
 </head>
 <body class="workbook-fullscreen">
-  <main data-workbook-fullscreen></main>
+  <main data-workbook-fullscreen><strong>Lean 4 · PLDeep</strong></main>
 </body>
 </html>

@@ -1,10 +1,52 @@
 # 합성적 의미론과 시뮬레이션
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*이 장에서.* Part III · TB 심화 연구 트랙 (3/6장). 상태 대응 관계와 전방·후방 시뮬레이션을 정식화하고, 정체(stuttering) 방지 정초 척도와 패스 합성을 세운 뒤, 작업 스택 소스 기계에서 명령 스택 타깃 기계로 가는 작은걸음 전방 시뮬레이션을 증명한다.
+
+*선수 지식.* [W02 귀납법의 여러 얼굴](w02.md)의 경로 규칙 귀납·정초 척도와 [M2-3 작은걸음과 큰걸음 의미론](m2-3.md)의 전이 폐포 추론을 사용한다.
+
+*이어지는 내용.* 이 장의 식·스택 기계와 `Star` 경로는 [TB-5 검증된 컴파일과 번역 검증](tb-5.md)의 기호 검증기와 [TB-6 연구 프로젝트: 작은 검증 컴파일러](tb-6.md)의 계속 코드·경로 동치 증명으로 직결된다.
+:::
+
+**Lean 4** · [`PLDeep.TB3`](../lean/PLDeep/TB3.html) ([`.lean`](../lean/PLDeep/TB3.lean) · 선언 20개 · `sorry` 0) · [연습 답안](../lean/PLDeep/Solutions/TB3.html) · [별책 추가 연습](../workbook/tb-3.md)
+
+:::key-terms
+| 용어 | 기호 | 핵심 의미 | Lean 4 형식화 |
+| --- | --- | --- | --- |
+| 전방 시뮬레이션 (forward simulation) | $R(s,t) \land s \to_S s' \Rightarrow \exists t',\; t \to_T^* t' \land R(s',t')$ | 소스의 한 단계 전이를 0단계 이상의 타깃 경로와 새 상태 대응으로 옮기는 국소 조건 | `translate`, `forward`, `forwardRun` |
+| 후방 시뮬레이션 (backward simulation) | $R(s,t) \land t \to_T t' \Rightarrow \exists s',\; s \to_S^* s' \land R(s',t')$ | 타깃이 실제로 택한 임의 전이를 소스 허용 경로로 역추적해 비결정적 일탈을 제어 | 타깃 결정성 결합 시 전방에서 유도 |
+| 정체와 순위 척도 (stuttering & rank) | $t = t' \Rightarrow \mathrm{rank}(s') < \mathrm{rank}(s)$ | 소스 분해 전이에 타깃 빈 경로가 대응할 때 무한 0단계 반복을 막는 정초 자연수 척도 | `workSize`, `rank`, `rankDrops` |
+| 반사·추이 폐포 (reflexive-transitive closure) | $a \to^* b$ | 빈 경로(`nil`)와 머리 전이(`cons`)로 구성되며 `Star.trans`로 두 유한 경로를 연결 | `Star`, `Star.trans`, `compiledTrace` |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 ## 이 장에서 할 일
 
 컴파일러의 두 언어가 같은 값을 계산하더라도 중간 상태의 모양과 단계 수는 다르다. 소스가 식을 분해할 때 스택 기계는 아무 명령도 실행하지 않을 수 있고, 복잡한 소스 단계 하나가 타깃 명령 여러 개로 구현될 수도 있다. 이 장은 상태 대응과 전방·후방 시뮬레이션(forward and backward simulation)을 구분하고, 식에서 스택 기계로의 번역을 작은걸음 수준에서 증명한다. 10시간 중 2시간은 행동과 시뮬레이션 정의, 2시간은 단계 대응 계산, 2시간은 발산과 분리 컴파일, 3시간은 Lean과 연습, 1시간은 초기 및 종료 조건을 정리하는 데 쓴다.
 
 ## 원리
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**작은 예로 먼저 보기.** 환경 $\rho(x)=9$, 초기 스택 $[22]$에서 $x-(4-1)$을 실행하자. 소스가 바깥 차를 $[\mathsf{eval}(x),\mathsf{eval}(4-1),\mathsf{sub}]$로 분해하기 전과 후의 상태를 각각 `translate`로 내리면 리스트 결합법칙에 의해 타깃 코드는 둘 다 `load x; push 4; push 1; sub; sub`로 똑같다. 따라서 이 분해 단계에서 타깃은 0걸음(`Star.nil`) 정체하고 작업 순위만 $7 \to 6$으로 $1$ 줄어든다. 이어 실제 값 계산 단계들에서 타깃이 5개 명령을 실행하면 소스 7단계와 타깃 5단계가 모두 종료 스택 $[6, 22]$에서 정확히 만난다.
+
+:::annotated-formula 상태 번역에 의한 전방 시뮬레이션과 유한 경로 승격 (`forward`, `forwardRun`)
+$$
+\frac{q \to_{S,\rho} q'}{\underbrace{\mathsf{translate}(q) \to_{T,\rho}^* \mathsf{translate}(q')}_{\text{1단계 시뮬레이션 (\texttt{forward})}}} \;\Longrightarrow\; \frac{q \to_{S,\rho}^* q'}{\underbrace{\mathsf{translate}(q) \to_{T,\rho}^* \mathsf{translate}(q')}_{\text{경로 귀납 (\texttt{forwardRun})}}}
+$$
+1. **실행 전이 1:1 매칭 (`literal`, `lookup`, `subtract`)**: 소스에서 값을 스택에 올리거나 두 값을 빼는 세 규칙은 번역된 코드 맨 앞의 `push`, `load`, `sub` 한 걸음(`.cons step .nil`)과 정확히 같은 스택 효과를 낸다.
+2. **분해 전이 0단계 매칭 (`expand`)**: $\mathsf{compile}(l-r) \mathbin{++} \mathsf{lower}(k) = \mathsf{compile}(l) \mathbin{++} (\mathsf{compile}(r) \mathbin{++} (\mathsf{sub} :: \mathsf{lower}(k)))$가 리스트 결합법칙으로 성립하므로 번역 상태가 불변이며 빈 경로(`.nil`)로 닫힌다.
+3. **경로 합성과 종료 추출 (`forwardRun`, `compiledTrace`)**: 첫 걸음의 타깃 경로와 꼬리 경로의 귀납 가설을 `Star.trans`로 이어 붙이고, `sourceEval ρ e [] s`를 대입해 `(compile e, s)`에서 `([], eval ρ e :: s)`로 가는 타깃 종료 경로를 얻는다.
+:::
+
+:::diagram tb-3-forward-simulation
+소스 한 단계 전이 $s \to_S s'$에 대해 타깃이 1단계 이상 $t \to_T^+ t'$로 진행하거나, 0단계 정체($t = t'$)일 때 정초 척도 $\mathrm{rank}(s') < \mathrm{rank}(s)$가 엄격히 감소해 무한 정체를 배제하는 전방 시뮬레이션 사각형.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 전이 체계에서 초기 상태 집합, 한 단계 전이, 종료 관찰을 정한다. 입출력처럼 관찰 가능한 사건이 있는 모델에서는 전이에 트레이스 라벨을 붙이고, 유한 경로에서는 라벨을 순서대로 잇는다. 무한 경로의 관찰은 언어가 정의한 행동과 맞춰 다룬다. 이 장의 식 기계는 전이에 외부 사건이 없고, 남은 일이 비었을 때 스택을 종료 관찰로 삼는다. 한 단계 관계 $\to$의 반사·추이 폐포 $\to^*$는 0번 이상 진행할 수 있다는 뜻이다. $a\to^*b$와 $b\to^*c$는 붙여서 $a\to^*c$가 된다. 증명은 첫 경로를 한 단계 떼고 그 꼬리와 둘째 경로를 귀납적으로 붙이는 방식이다.
 
@@ -37,6 +79,17 @@
 
 모듈을 분리 컴파일(separate compilation)하면 먼저 각 단위를 변환하고 나중에 링크한다. 한 프로그램 전체를 번역할 때의 정리는 그렇게 만든 타깃이 전체 소스의 번역과 연결된다는 것을 추가로 증명해야 적용할 수 있다. 같은 컴파일러의 결과끼리 링크하는 방식에서는, 링크 가능한 모듈들의 번역 관계가 링크 연산 뒤에도 성립한다는 형태를 정립하고 닫힌 프로그램의 시뮬레이션을 이어 쓸 수 있다. 다른 언어로 만든 모듈이나 외부 라이브러리와 임의로 연결하는 상황에서는 호출 규약과 공개 메모리 상태에 관해 열린 모듈의 관찰을 정하고 인터페이스 전후를 매칭해야 한다. 이 장의 코드 리스트 연결은 뒤에 계산을 이어갈 수 있음을 보여 주지만, 호출 규약과 전역 주소를 가진 모듈 링크 모델은 아니다.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| 비교 축 | 전방 시뮬레이션 (Forward Simulation) | 후방 시뮬레이션 (Backward Simulation) |
+| --- | --- | --- |
+| 한 단계 증명 의무 | 소스 전이 $s \to_S s'$마다 대응 타깃 경로 $\exists t',\; t \to_T^* t'$ 구성 | 타깃 전이 $t \to_T t'$마다 대응 소스 경로 $\exists s',\; s \to_S^* s'$ 구성 |
+| 증명 편의성 | 컴파일러가 소스의 각 구문을 어떻게 구현했는지 바로 따라가므로 구성이 직접적 | 타깃의 중간 기계 상태에서 어떤 소스 단계에 속하는지 역복원해야 해 불변식이 복잡 |
+| 비결정적 타깃 제어 | 정상 가지만 골라 존재 증인을 대면 타깃의 추가 오류 가지를 막지 못함 | 타깃의 모든 가능한 전이를 소스가 허용함을 강제해 행동 정제 $B(T)\subseteq B(S)$에 적합 |
+| 두 방향의 연결 다리 | 초기·종료 대응 + 정체 척도로 유한·무한 소스 실행 보존 | 타깃 전이가 결정적(이고 소스가 외부 입력에 반응적)이면 전방 시뮬레이션에서 전환 가능 |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 ## 작은 손계산과 유도
 
 $\rho(x)=9$에서 $x-(4-1)$을 스택 $[22]$ 위로 번역하자. 시작 작업은 식 하나의 평가이고, 차의 분해 뒤에는 $x$ 평가, $(4-1)$ 평가, 결과 뺄셈의 순서다. 두 상태 모두 코드 `load x; push 4; push 1; sub; sub`와 스택 $[22]$로 번역된다. 따라서 소스 분해에 대응하는 타깃은 제자리에 있다. 이어 변수 평가가 타깃의 `load x`에 대응해 $[9,22]$가 된다. 내부 차를 분해한 때에도 번역 상태가 같으므로 타깃을 움직일 필요가 없다. 두 리터럴 평가로 $[4,9,22]$, $[1,4,9,22]$가 된다. 안쪽 뺄셈은 $4-1=3$을 올려 $[3,9,22]$를 만들고, 바깥 뺄셈은 $9-3=6$을 올려 $[6,22]$를 만든다. 이때 남은 작업과 명령은 모두 없다.
@@ -65,7 +118,25 @@ $\rho(x)=9$에서 $x-(4-1)$을 스택 $[22]$ 위로 번역하자. 시작 작업�
 
 후방 단계 대응을 시도할 때도 종료 조건 전체가 필요하다. 타깃이 아무 전이도 없이 이미 관찰값 1로 끝나고, 소스가 같은 방식으로 0을 내도록 하자. 두 초기 상태를 관련시켜도 검사할 타깃 단계가 하나도 없어 국소 후방 단계 조건은 공허하게 성립한다. 그러나 종료값을 대조하는 의무는 즉시 실패한다. 전방 증명만으로 타깃의 추가 가지를 놓치는 예와 달리, 이 예에서는 양쪽이 결정적이어도 종료 관찰 규칙을 빠뜨리면 의미 보존이 깨진다.
 
+<!-- vnext-upgrade:scope-start -->
+
+| 제거한 전제 | 증명에서 깨지는 지점 | 구체적 반례 |
+| --- | --- | --- |
+| 전이 폐포에서 **반사성(`Star.nil`)** 제거 ($\to^+$만 허용) | `forward`의 `expand` 분기에서 양변 번역 상태가 같아 1단계 이상 진행 불가 | $l-r$ 분해 직후 타깃이 `push`/`load`를 한 걸음 실행하면 스택이 변해 대응이 즉시 깨짐 |
+| 0단계 매칭에서 **정초 순위 감소(`rankDrops`)** 제거 | 무한 소스 경로에서 실제 타깃 전이가 무한히 나온다는 발산 보존 논증 붕괴 | 자기 자신으로 $s \to_S s$ 무한 루프를 도는 소스를 이미 정지한 타깃 $t$에 0단계로 대응시키는 반례 |
+| 후방 시뮬레이션에서 **종료 관찰 일치** 전제 제거 | 전이가 없는 정지 상태에서 국소 단계 조건만 공허하게 참이 됨 | 소스는 즉시 $0$으로 끝나고 타깃은 즉시 $1$로 끝나도 타깃 전이가 $0$개라 단계 조건만으로는 통과 |
+
+<!-- vnext-upgrade:scope-end -->
+
 ## Lean 검증
+
+<!-- vnext-upgrade:lean-start -->
+
+**증명 전략.** 시뮬레이션 증명은 **1단계 국소 사각형(`forward`)**, **경로 연결 귀납(`forwardRun`)**, **소스 실행 경로 구성(`sourceEval`)**의 세 층으로 분리한다. `forward`의 `expand` 분기는 타깃 전이를 찾으려 하지 말고 `List.append_assoc`으로 양변의 번역 리스트가 정의상 같음을 보인 뒤 `.nil`을 준다. 반면 `sourceEval`에서 차 $l-r$을 평가할 때는 왼쪽 식 $l$이 끝난 뒤 남은 작업 꼬리(`.eval r :: .sub :: ks`)와 오른쪽 식 $r$이 시작하는 스택(`eval ρ l :: s`)이 모두 바뀌므로 반드시 `induction e generalizing ks s`로 작업 꼬리와 스택을 동시에 일반화해야 한다.
+
+**검증된 선언 (`PLDeep.TB3`)** · [`Expr`](../lean/PLDeep/TB3.lean#Expr) · [`compile`](../lean/PLDeep/TB3.lean#compile) · [`Work`](../lean/PLDeep/TB3.lean#Work) · [`lower`](../lean/PLDeep/TB3.lean#lower) · [`Source`](../lean/PLDeep/TB3.lean#Source) · [`Target`](../lean/PLDeep/TB3.lean#Target) · [`Star`](../lean/PLDeep/TB3.lean#Star) · [`Star.trans`](../lean/PLDeep/TB3.lean#Star.trans) · [`translate`](../lean/PLDeep/TB3.lean#translate) · [`forward`](../lean/PLDeep/TB3.lean#forward) · [`workSize`](../lean/PLDeep/TB3.lean#workSize) · [`rank`](../lean/PLDeep/TB3.lean#rank) · [`rankDrops`](../lean/PLDeep/TB3.lean#rankDrops) · [`forwardRun`](../lean/PLDeep/TB3.lean#forwardRun) · [`sourceEval`](../lean/PLDeep/TB3.lean#sourceEval) · [`compiledTrace`](../lean/PLDeep/TB3.lean#compiledTrace)
+
+<!-- vnext-upgrade:lean-end -->
 
 [장 모듈](../lean/PLDeep/TB3.lean)의 `Star`는 빈 경로와 첫 전이를 붙이는 생성자가 있다. `translate`는 작업을 낮추고 스택을 유지한다. 아래 정리에서 `expand`는 리스트 연결 괄호를 풀어 양쪽 번역 상태를 일치시킨다. 세 실행 전이에는 각각 하나의 타깃 전이와 빈 접미 경로를 넣는다.
 
@@ -90,6 +161,28 @@ theorem compiledTrace (ρ : Env) (e : Expr) (s : Stack) :
 ```
 
 ## 연습
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise 칠판 증명 과제 · 소스 분해 단계의 0단계 번역 불변과 순위 감소 증명
+소스 분해 전이 $q = (\mathsf{eval}(l-r)::k,\; s) \to_{S,\rho} (\mathsf{eval}(l)::\mathsf{eval}(r)::\mathsf{sub}::k,\; s) = q'$에 대해 (1) $\mathsf{translate}(q) = \mathsf{translate}(q')$여서 $\mathsf{translate}(q) \to_{T,\rho}^* \mathsf{translate}(q')$가 성립함과, (2) $|c|=1$, $|l-r|=|l|+|r|+2$, $\mathrm{rank}(\mathsf{sub}::k)=1+\mathrm{rank}(k)$로 둘 때 $\mathrm{rank}(q') < \mathrm{rank}(q)$임을 빈 종이에 증명하라.
+
+<details><summary>힌트</summary>
+
+`lower`와 `compile`의 정의를 양변에서 펼친 뒤 리스트 연결 `++`의 결합법칙이 어디에 쓰이는지 표시하고, 순위 합에서는 꼬리 $\mathrm{rank}(k)$를 소거해 상수항 $+2$와 $+1$만 비교하라.
+
+</details>
+
+<details><summary>증명 개요</summary>
+
+1. $\mathsf{lower}(\mathsf{eval}(l-r)::k) = (\mathsf{compile}(l) \mathbin{++} \mathsf{compile}(r) \mathbin{++} [\mathsf{sub}]) \mathbin{++} \mathsf{lower}(k)$를 펼친다.
+2. 리스트 결합법칙과 `[sub] ++ lower k = sub :: lower k`로 우변 $\mathsf{compile}(l) \mathbin{++} (\mathsf{compile}(r) \mathbin{++} (\mathsf{sub} :: \mathsf{lower}(k))) = \mathsf{lower}(q'.1)$과 일치시키고 스택 $s$가 동일하므로 `Star.nil`로 닫는다 (`forward`).
+3. 순위는 $\mathrm{rank}(q.1) = |l| + |r| + 2 + \mathrm{rank}(k)$이고 $\mathrm{rank}(q'.1) = |l| + |r| + 1 + \mathrm{rank}(k)$이므로 정확히 $1$ 감소해 $\mathrm{rank}(q'.1) < \mathrm{rank}(q.1)$이다 (`rankDrops`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. $3-(8-6)$을 번역하고 스택을 한 줄씩 적어라.
 

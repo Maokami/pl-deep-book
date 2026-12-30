@@ -1,0 +1,2070 @@
+{
+  "judgment": {
+    "ko": "판단",
+    "en": "judgment",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "규칙으로 성립 여부를 설명하는 형식적 주장.",
+    "meaning_en": "A formal assertion whose validity is specified by rules.",
+    "forbidden": [
+      "판정식"
+    ]
+  },
+  "predicate": {
+    "ko": "술어",
+    "en": "predicate",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "입력에 명제를 대응시켜 소속이나 성질을 표현하는 함수.",
+    "meaning_en": "A function taking an input to a proposition describing membership or a property.",
+    "forbidden": [
+      "술어식"
+    ]
+  },
+  "image": {
+    "ko": "상",
+    "en": "image",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "집합의 원소들을 함수로 보낸 결과의 집합.",
+    "meaning_en": "The set of results obtained by applying a function to elements of a set.",
+    "forbidden": []
+  },
+  "preimage": {
+    "ko": "역상",
+    "en": "preimage",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "주어진 집합에 속하는 출력을 만드는 입력의 집합.",
+    "meaning_en": "The set of inputs whose outputs belong to a given set.",
+    "forbidden": []
+  },
+  "function graph": {
+    "ko": "함수 그래프",
+    "en": "function graph",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "입력에 함수를 적용하면 해당 출력을 얻는다고 표현하는 이항 관계.",
+    "meaning_en": "A binary relation asserting that applying the function to an input yields the given output.",
+    "forbidden": [
+      "함수의 그래프 관계식"
+    ]
+  },
+  "equivalence class": {
+    "ko": "동치류",
+    "en": "equivalence class",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "한 원소와 동치인 모든 원소의 집합.",
+    "meaning_en": "The set of all elements equivalent to a given element.",
+    "forbidden": [
+      "동치 집합류"
+    ]
+  },
+  "partition": {
+    "ko": "분할",
+    "en": "partition",
+    "first_chapter": "w01",
+    "first_href": "chapter-w01/index.html",
+    "meaning_ko": "서로소이며 전체를 덮는 비어 있지 않은 블록들의 모임.",
+    "meaning_en": "A collection of pairwise disjoint nonempty blocks that covers the whole set.",
+    "forbidden": [
+      "집합 분할체"
+    ]
+  },
+  "induction hypothesis": {
+    "ko": "귀납 가설",
+    "en": "induction hypothesis",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "현재 단계에서 사용할 수 있는 작은 경우에 대한 증명.",
+    "meaning_en": "A proof for a smaller case available at the current step.",
+    "forbidden": []
+  },
+  "strong induction": {
+    "ko": "강한 귀납",
+    "en": "strong induction",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "현재 자연수보다 작은 모든 자연수의 경우를 가설로 쓰는 귀납.",
+    "meaning_en": "Induction with a hypothesis for every natural number smaller than the current one.",
+    "forbidden": []
+  },
+  "structural induction": {
+    "ko": "구조적 귀납",
+    "en": "structural induction",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "귀납 데이터의 각 생성자와 바로 아래 구조에 따라 나누는 귀납.",
+    "meaning_en": "Induction by constructors of inductive data, with hypotheses for immediate substructures.",
+    "forbidden": []
+  },
+  "rule induction": {
+    "ko": "규칙 귀납",
+    "en": "rule induction",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "판단의 유도에서 마지막 규칙과 그 재귀적 전제에 따라 나누는 귀납.",
+    "meaning_en": "Induction on the final rule of a derivation and its recursive premises.",
+    "forbidden": []
+  },
+  "accessibility": {
+    "ko": "접근 가능성",
+    "en": "accessibility",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "어떤 원소에서 직접 내려가는 모든 선행자가 다시 접근 가능하다는 귀납적 성질.",
+    "meaning_en": "The inductive property that every immediate predecessor of an element is accessible.",
+    "forbidden": []
+  },
+  "well-foundedness": {
+    "ko": "정초성",
+    "en": "well-foundedness",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "관계의 모든 원소가 접근 가능하다는 성질.",
+    "meaning_en": "The property that every element of a relation is accessible.",
+    "forbidden": []
+  },
+  "measure": {
+    "ko": "척도",
+    "en": "measure",
+    "first_chapter": "w02",
+    "first_href": "chapter-w02/index.html",
+    "meaning_ko": "재귀 호출 인자를 정초 순서의 값으로 보내 감소를 검사하는 함수.",
+    "meaning_en": "A function mapping recursive arguments into a well-founded order to check decrease.",
+    "forbidden": []
+  },
+  "derivability": {
+    "ko": "유도가능성",
+    "en": "derivability",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "규칙을 유한 번 적용하여 문맥에서 목표를 얻을 수 있다는 사실.",
+    "meaning_en": "The ability to obtain a goal from a context using finitely many rule applications.",
+    "forbidden": []
+  },
+  "context": {
+    "ko": "문맥",
+    "en": "context",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "현재 유도에서 사용할 수 있는 가정의 모음.",
+    "meaning_en": "The collection of assumptions available in the current derivation.",
+    "forbidden": []
+  },
+  "discharge": {
+    "ko": "가정 해제",
+    "en": "discharge",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "지역 전제의 힘을 연결사 규칙에 반영하여 결론 문맥에서 그 자리를 닫는 일.",
+    "meaning_en": "Closing a local assumption in the conclusion while accounting for it through a connective's rule.",
+    "forbidden": []
+  },
+  "weakening": {
+    "ko": "약화",
+    "en": "weakening",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "원래 가정을 보존하면서 쓸 수 있는 가정을 더하는 변환.",
+    "meaning_en": "A transformation that preserves the original assumptions and makes more assumptions available.",
+    "forbidden": [
+      "약화성"
+    ]
+  },
+  "local soundness": {
+    "ko": "국소 건전성",
+    "en": "local soundness",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "도입 바로 뒤의 제거를 그 연결사의 우회 계산으로 줄일 수 있다는 성질.",
+    "meaning_en": "The property that elimination immediately after introduction can reduce the detour for that connective.",
+    "forbidden": []
+  },
+  "local completeness": {
+    "ko": "국소 완전성",
+    "en": "local completeness",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "제거로 관찰한 정보를 이용해 연결사의 증명을 다시 도입 형태로 펼칠 수 있다는 성질.",
+    "meaning_en": "The property that information obtained by elimination suffices to expand a proof of a connective back into introduction form.",
+    "forbidden": []
+  },
+  "harmony": {
+    "ko": "조화",
+    "en": "harmony",
+    "first_chapter": "w03",
+    "first_href": "chapter-w03/index.html",
+    "meaning_ko": "도입에서 공급하는 정보와 제거에서 요구하는 정보가 짝을 이루는 성질.",
+    "meaning_en": "The correspondence between the information introduction provides and what elimination requires.",
+    "forbidden": []
+  },
+  "proof term": {
+    "ko": "증명항",
+    "en": "proof term",
+    "first_chapter": "w04",
+    "first_href": "chapter-w04/index.html",
+    "meaning_ko": "가정 사용과 규칙 적용을 변수, 바인더, 적용 등으로 기록한 항.",
+    "meaning_en": "A term that records assumption uses and rule applications using variables, binders, applications, and other constructs.",
+    "forbidden": []
+  },
+  "beta reduction": {
+    "ko": "β-축약",
+    "en": "beta reduction",
+    "first_chapter": "w04",
+    "first_href": "chapter-w04/index.html",
+    "meaning_ko": "추상화에 인자를 적용한 부분을 포획 회피 치환으로 줄이는 변환.",
+    "meaning_en": "Reducing the application of an abstraction to an argument by capture-avoiding substitution.",
+    "forbidden": []
+  },
+  "eta expansion": {
+    "ko": "η-전개",
+    "en": "eta expansion",
+    "first_chapter": "w04",
+    "first_href": "chapter-w04/index.html",
+    "meaning_ko": "주어진 항을 제거로 관찰하고 도입으로 다시 구성하는 변환.",
+    "meaning_en": "Observing a term by elimination and rebuilding it by introduction.",
+    "forbidden": []
+  },
+  "forcing": {
+    "ko": "강제",
+    "en": "forcing",
+    "first_chapter": "w04",
+    "first_href": "chapter-w04/index.html",
+    "meaning_ko": "한 세계에 주어진 정보에서 식을 지지하는 관계.",
+    "meaning_en": "The relation asserting that a formula is supported by the information in a world.",
+    "forbidden": []
+  },
+  "persistence": {
+    "ko": "지속성",
+    "en": "persistence",
+    "first_chapter": "w04",
+    "first_href": "chapter-w04/index.html",
+    "meaning_ko": "접근 가능한 미래 세계에서도 이미 강제된 식이 계속 강제되는 성질.",
+    "meaning_en": "The property that a forced formula remains forced at every accessible future world.",
+    "forbidden": []
+  },
+  "excluded middle": {
+    "ko": "배중률",
+    "en": "excluded middle",
+    "first_chapter": "w04",
+    "first_href": "chapter-w04/index.html",
+    "meaning_ko": "각 명제와 그 부정의 논리합을 주장하는 원리.",
+    "meaning_en": "The principle asserting the disjunction of each proposition and its negation.",
+    "forbidden": []
+  },
+  "signature": {
+    "ko": "서명",
+    "en": "signature",
+    "first_chapter": "w05",
+    "first_href": "chapter-w05/index.html",
+    "meaning_ko": "비논리 기호와 인자 수의 명세.",
+    "meaning_en": "A specification of nonlogical symbols and their arities.",
+    "forbidden": []
+  },
+  "assignment": {
+    "ko": "할당",
+    "en": "assignment",
+    "first_chapter": "w05",
+    "first_href": "chapter-w05/index.html",
+    "meaning_ko": "열린 식의 자유변수를 영역 원소로 보내는 함수.",
+    "meaning_en": "A function mapping free variables in an open formula to domain elements.",
+    "forbidden": []
+  },
+  "satisfaction": {
+    "ko": "만족",
+    "en": "satisfaction",
+    "first_chapter": "w05",
+    "first_href": "chapter-w05/index.html",
+    "meaning_ko": "주어진 구조와 할당에서 식이 성립한다는 의미론적 관계.",
+    "meaning_en": "The semantic relation asserting that a formula holds in a given structure and assignment.",
+    "forbidden": []
+  },
+  "eigenvariable": {
+    "ko": "고유변수",
+    "en": "eigenvariable",
+    "first_chapter": "w05",
+    "first_href": "chapter-w05/index.html",
+    "meaning_ko": "양화사 규칙에서 임의의 원소를 나타내기 위해 신선성을 요구하는 매개변수.",
+    "meaning_en": "A parameter required to be fresh in a quantifier rule so it can represent an arbitrary element.",
+    "forbidden": []
+  },
+  "witness": {
+    "ko": "증인",
+    "en": "witness",
+    "first_chapter": "w05",
+    "first_href": "chapter-w05/index.html",
+    "meaning_ko": "존재식의 몸체를 성립하게 하는 구체적 원소나 해당 원소의 표현.",
+    "meaning_en": "A concrete element, or an expression for it, that makes the body of an existential formula hold.",
+    "forbidden": []
+  },
+  "semantic consequence": {
+    "ko": "의미론적 귀결",
+    "en": "semantic consequence",
+    "first_chapter": "w05",
+    "first_href": "chapter-w05/index.html",
+    "meaning_ko": "전제를 참으로 만드는 모든 구조와 할당에서 결론이 참이라는 관계.",
+    "meaning_en": "The relation that holds when every structure and assignment satisfying the premises also satisfies the conclusion.",
+    "forbidden": []
+  },
+  "valuation": {
+    "ko": "평가",
+    "en": "valuation",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "원자마다 진리값을 정해 식의 값을 계산할 수 있게 하는 함수.",
+    "meaning_en": "A function assigning truth values to atoms so that formulas can be evaluated.",
+    "forbidden": []
+  },
+  "soundness": {
+    "ko": "건전성",
+    "en": "soundness",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "규칙으로 유도 가능한 판단이 선택한 의미론에서 타당하다는 성질.",
+    "meaning_en": "The property that a judgment derivable by the rules is valid in the chosen semantics.",
+    "forbidden": []
+  },
+  "completeness": {
+    "ko": "완전성",
+    "en": "completeness",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "선택한 의미론에서 타당한 판단에 해당하는 유도가 존재한다는 성질.",
+    "meaning_en": "The property that a judgment valid in the chosen semantics has a corresponding derivation.",
+    "forbidden": []
+  },
+  "sequent": {
+    "ko": "시퀀트",
+    "en": "sequent",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "왼쪽 가정과 오른쪽 목표를 함께 적어 추론 규칙의 대상으로 삼는 판단.",
+    "meaning_en": "A judgment placing assumptions on the left and a goal on the right as inputs to inference rules.",
+    "forbidden": []
+  },
+  "cut": {
+    "ko": "cut",
+    "en": "cut",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "한 유도의 결론을 다른 유도의 가정 자리에 넣는 규칙.",
+    "meaning_en": "A rule putting the conclusion of one derivation in an assumption position of another.",
+    "forbidden": []
+  },
+  "cut elimination": {
+    "ko": "cut 제거",
+    "en": "cut elimination",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "cut을 쓴 유도를 같은 결론의 cut-free 유도로 바꾸는 변환.",
+    "meaning_en": "A transformation from a derivation using cut to a cut-free derivation with the same conclusion.",
+    "forbidden": []
+  },
+  "subformula property": {
+    "ko": "부분식 성질",
+    "en": "subformula property",
+    "first_chapter": "w06",
+    "first_href": "chapter-w06/index.html",
+    "meaning_ko": "증명의 식이 끝 시퀀트에서 이미 보이는 식의 부분식으로 한정되는 성질.",
+    "meaning_en": "The property that formulas in a proof are limited to subformulas of formulas in the end sequent.",
+    "forbidden": []
+  },
+  "register machine": {
+    "ko": "레지스터 기계",
+    "en": "register machine",
+    "first_chapter": "w07",
+    "first_href": "chapter-w07/index.html",
+    "meaning_ko": "번호가 붙은 저장소와 정해진 명령으로 계산을 기술하는 모델.",
+    "meaning_en": "A computation model with numbered storage locations and specified commands.",
+    "forbidden": []
+  },
+  "big-step execution": {
+    "ko": "큰걸음 실행",
+    "en": "big-step execution",
+    "first_chapter": "w07",
+    "first_href": "chapter-w07/index.html",
+    "meaning_ko": "명령, 시작 상태, 종료 결과 사이를 유한한 유도로 연결한 관계.",
+    "meaning_en": "A relation connecting a command and initial state to a terminating result by a finite derivation.",
+    "forbidden": []
+  },
+  "determinism": {
+    "ko": "결정성",
+    "en": "determinism",
+    "first_chapter": "w07",
+    "first_href": "chapter-w07/index.html",
+    "meaning_ko": "같은 입력에서 도달할 수 있는 두 종료 결과가 같다는 성질.",
+    "meaning_en": "The property that any two terminating results on the same input are equal.",
+    "forbidden": []
+  },
+  "fuel": {
+    "ko": "연료",
+    "en": "fuel",
+    "first_chapter": "w07",
+    "first_href": "chapter-w07/index.html",
+    "meaning_ko": "실행기의 재귀 호출에 제공하는 유한한 계산 한도.",
+    "meaning_en": "A finite bound supplied to recursive calls of the evaluator.",
+    "forbidden": []
+  },
+  "decidable": {
+    "ko": "결정 가능",
+    "en": "decidable",
+    "first_chapter": "w07",
+    "first_href": "chapter-w07/index.html",
+    "meaning_ko": "모든 입력에서 끝나며 맞는 긍정·부정 답변을 계산할 수 있음.",
+    "meaning_en": "Having a procedure that halts with the correct positive or negative answer for every input.",
+    "forbidden": []
+  },
+  "semidecidable": {
+    "ko": "준결정 가능",
+    "en": "semidecidable",
+    "first_chapter": "w07",
+    "first_href": "chapter-w07/index.html",
+    "meaning_ko": "긍정 사례를 발견하는 알고리즘이 있으며 부정 사례에서는 비정지할 수 있음.",
+    "meaning_en": "Having a procedure that finds positive cases and may run forever on negative cases.",
+    "forbidden": []
+  },
+  "halting problem": {
+    "ko": "정지 문제",
+    "en": "halting problem",
+    "first_chapter": "w08",
+    "first_href": "chapter-w08/index.html",
+    "meaning_ko": "프로그램과 입력에서 유한한 종료 실행이 존재하는지 묻는 문제.",
+    "meaning_en": "The problem of whether a program has a finite terminating execution on a given input.",
+    "forbidden": []
+  },
+  "diagonal argument": {
+    "ko": "대각선 논법",
+    "en": "diagonal argument",
+    "first_chapter": "w08",
+    "first_href": "chapter-w08/index.html",
+    "meaning_ko": "자기 코드에서의 행위를 사용해 전체 후보를 포괄한다는 가정을 반박하는 논법.",
+    "meaning_en": "An argument that uses behavior on self-code to refute a claim of coverage of every candidate.",
+    "forbidden": []
+  },
+  "many-one reduction": {
+    "ko": "다대일 환원",
+    "en": "many-one reduction",
+    "first_chapter": "w08",
+    "first_href": "chapter-w08/index.html",
+    "meaning_ko": "계산 가능한 입력 변환으로 두 문제의 긍정 여부를 일치시키는 관계.",
+    "meaning_en": "A relation between problems given by a computable input transformation preserving positive and negative answers.",
+    "forbidden": []
+  },
+  "semantic property": {
+    "ko": "의미적 성질",
+    "en": "semantic property",
+    "first_chapter": "w08",
+    "first_href": "chapter-w08/index.html",
+    "meaning_ko": "구문의 생김새에 관계없이 관찰하는 프로그램의 의미로 정해지는 성질.",
+    "meaning_en": "A property determined by the observed meaning of a program independently of the shape of its syntax.",
+    "forbidden": []
+  },
+  "nontriviality": {
+    "ko": "비자명성",
+    "en": "nontriviality",
+    "first_chapter": "w08",
+    "first_href": "chapter-w08/index.html",
+    "meaning_ko": "정한 범위에서 성질을 만족하는 예와 만족하지 않는 예가 모두 존재함.",
+    "meaning_en": "Existence within the specified domain of examples with and without the property.",
+    "forbidden": []
+  },
+  "binder": {
+    "ko": "바인더",
+    "en": "binder",
+    "first_chapter": "m2-1",
+    "first_href": "chapter-m2-1/index.html",
+    "meaning_ko": "지정된 범위에서 변수 발생의 참조 대상을 정하는 구문.",
+    "meaning_en": "Syntax that determines the referent of variable occurrences in a designated scope.",
+    "forbidden": []
+  },
+  "free variable": {
+    "ko": "자유 변수",
+    "en": "free variable",
+    "first_chapter": "m2-1",
+    "first_href": "chapter-m2-1/index.html",
+    "meaning_ko": "주어진 항 안에서 어떤 바인더에도 묶이지 않은 변수.",
+    "meaning_en": "A variable not bound by any binder in the given term.",
+    "forbidden": []
+  },
+  "alpha equivalence": {
+    "ko": "알파 동치",
+    "en": "alpha equivalence",
+    "first_chapter": "m2-1",
+    "first_href": "chapter-m2-1/index.html",
+    "meaning_ko": "바인딩 구조와 자유 이름을 보존하는 이름 변경의 동치.",
+    "meaning_en": "Equivalence by renaming that preserves binding structure and free names.",
+    "forbidden": []
+  },
+  "capture-avoiding substitution": {
+    "ko": "포획 회피 치환",
+    "en": "capture-avoiding substitution",
+    "first_chapter": "m2-1",
+    "first_href": "chapter-m2-1/index.html",
+    "meaning_ko": "삽입한 항의 자유 변수가 새 바인더에 잡히지 않게 하는 치환.",
+    "meaning_en": "Substitution preventing free variables of an inserted term from being captured by binders.",
+    "forbidden": []
+  },
+  "redex": {
+    "ko": "레덱스",
+    "en": "redex",
+    "first_chapter": "m2-1",
+    "first_href": "chapter-m2-1/index.html",
+    "meaning_ko": "환원 규칙을 즉시 적용할 수 있는 부분항.",
+    "meaning_en": "A subterm to which a reduction rule applies directly.",
+    "forbidden": []
+  },
+  "de Bruijn index": {
+    "ko": "de Bruijn 인덱스",
+    "en": "de Bruijn index",
+    "first_chapter": "m2-2",
+    "first_href": "chapter-m2-2/index.html",
+    "meaning_ko": "가장 가까운 바인더에서부터 센 변수의 묶임 거리.",
+    "meaning_en": "Distance to the binding site, counted from the nearest binder.",
+    "forbidden": []
+  },
+  "renaming": {
+    "ko": "이름 변경",
+    "en": "renaming",
+    "first_chapter": "m2-2",
+    "first_href": "chapter-m2-2/index.html",
+    "meaning_ko": "묶인 변수의 인덱스를 지정된 인덱스로 옮기는 연산.",
+    "meaning_en": "Moving the indices of bound variables to specified indices.",
+    "forbidden": []
+  },
+  "lifting": {
+    "ko": "올리기",
+    "en": "lifting",
+    "first_chapter": "m2-2",
+    "first_href": "chapter-m2-2/index.html",
+    "meaning_ko": "바인더 아래에서 새 참조를 보존하고 외부 참조를 조정하는 연산.",
+    "meaning_en": "Adjusting external references under a binder while preserving the reference to the new binder.",
+    "forbidden": []
+  },
+  "call by value": {
+    "ko": "값 호출",
+    "en": "call by value",
+    "first_chapter": "m2-2",
+    "first_href": "chapter-m2-2/index.html",
+    "meaning_ko": "함수와 인수를 값으로 만든 뒤 적용하는 전략.",
+    "meaning_en": "The strategy that evaluates the function and argument to values before application.",
+    "forbidden": []
+  },
+  "call by name": {
+    "ko": "이름 호출",
+    "en": "call by name",
+    "first_chapter": "m2-2",
+    "first_href": "chapter-m2-2/index.html",
+    "meaning_ko": "함수가 준비되면 평가 전 인수를 본체에 넣는 전략.",
+    "meaning_en": "The strategy that puts the unevaluated argument into the body when the function is ready.",
+    "forbidden": []
+  },
+  "call by need": {
+    "ko": "필요 호출",
+    "en": "call by need",
+    "first_chapter": "m2-2",
+    "first_href": "chapter-m2-2/index.html",
+    "meaning_ko": "처음 요구된 인수 계산을 저장하여 후속 참조에서 공유하는 전략.",
+    "meaning_en": "The strategy that stores the result of evaluating an argument on first demand and shares it across later references.",
+    "forbidden": []
+  },
+  "small-step": {
+    "ko": "작은걸음",
+    "en": "small-step",
+    "first_chapter": "m2-3",
+    "first_href": "chapter-m2-3/index.html",
+    "meaning_ko": "계산의 한 전이를 적는 실행 판단.",
+    "meaning_en": "An execution judgment recording one computation transition.",
+    "forbidden": []
+  },
+  "big-step": {
+    "ko": "큰걸음",
+    "en": "big-step",
+    "first_chapter": "m2-3",
+    "first_href": "chapter-m2-3/index.html",
+    "meaning_ko": "시작 항과 완결된 값 결과의 관계.",
+    "meaning_en": "A relation between a starting term and a completed value result.",
+    "forbidden": []
+  },
+  "evaluation context": {
+    "ko": "평가 문맥",
+    "en": "evaluation context",
+    "first_chapter": "m2-3",
+    "first_href": "chapter-m2-3/index.html",
+    "meaning_ko": "계산할 부분항을 구멍으로 표시한 주변 구문.",
+    "meaning_en": "Surrounding syntax whose hole identifies the subterm to evaluate.",
+    "forbidden": []
+  },
+  "confluence": {
+    "ko": "합류성",
+    "en": "confluence",
+    "first_chapter": "m2-3",
+    "first_href": "chapter-m2-3/index.html",
+    "meaning_ko": "두 환원 열을 연장해 같은 항으로 모을 수 있는 성질.",
+    "meaning_en": "The property that two reduction sequences can be extended to meet at a common term.",
+    "forbidden": []
+  },
+  "strong normalization": {
+    "ko": "강정규화",
+    "en": "strong normalization",
+    "first_chapter": "m2-3",
+    "first_href": "chapter-m2-3/index.html",
+    "meaning_ko": "허용된 모든 환원 열이 유한하다는 성질.",
+    "meaning_en": "Finiteness of all permitted reduction sequences.",
+    "forbidden": []
+  },
+  "transition system": {
+    "ko": "전이 체계",
+    "en": "transition system",
+    "first_chapter": "m2-4",
+    "first_href": "chapter-m2-4/index.html",
+    "meaning_ko": "상태 집합 위에 한 걸음 관계를 지정한 구조.",
+    "meaning_en": "A structure specifying a one-step relation on a set of states.",
+    "forbidden": []
+  },
+  "trace": {
+    "ko": "트레이스",
+    "en": "trace",
+    "first_chapter": "m2-4",
+    "first_href": "chapter-m2-4/index.html",
+    "meaning_ko": "선택한 실행에서 밟은 상태 또는 레이블의 열.",
+    "meaning_en": "A sequence of states visited or labels observed along an execution.",
+    "forbidden": []
+  },
+  "least fixed point": {
+    "ko": "최소 고정점",
+    "en": "least fixed point",
+    "first_chapter": "m2-4",
+    "first_href": "chapter-m2-4/index.html",
+    "meaning_ko": "순서에서 모든 다른 고정점 이하인 고정점.",
+    "meaning_en": "A fixed point at or below all other fixed points in the order.",
+    "forbidden": []
+  },
+  "greatest fixed point": {
+    "ko": "최대 고정점",
+    "en": "greatest fixed point",
+    "first_chapter": "m2-4",
+    "first_href": "chapter-m2-4/index.html",
+    "meaning_ko": "순서에서 모든 다른 고정점 이상인 고정점.",
+    "meaning_en": "A fixed point at or above all other fixed points in the order.",
+    "forbidden": []
+  },
+  "post-fixed point": {
+    "ko": "후고정점",
+    "en": "post-fixed point",
+    "first_chapter": "m2-4",
+    "first_href": "chapter-m2-4/index.html",
+    "meaning_ko": "P⊆G(P)를 충족해 내부에서 한 번 더 이어갈 수 있는 후보.",
+    "meaning_en": "A candidate satisfying P⊆G(P), allowing one further step inside the candidate.",
+    "forbidden": []
+  },
+  "typing inversion": {
+    "ko": "타이핑 역전",
+    "en": "typing inversion",
+    "first_chapter": "m3-1",
+    "first_href": "chapter-m3-1/index.html",
+    "meaning_ko": "타이핑 결론의 형태로 가능한 마지막 규칙과 그 전제를 끌어내는 일.",
+    "meaning_en": "Recovering possible final rules and premises from the shape of a typing conclusion.",
+    "forbidden": [
+      "타이핑 반전"
+    ]
+  },
+  "canonical forms": {
+    "ko": "정준 형태",
+    "en": "canonical forms",
+    "first_chapter": "m3-1",
+    "first_href": "chapter-m3-1/index.html",
+    "meaning_ko": "주어진 타입을 갖는 값이 어떤 생성자 형태인지 제한하는 정리.",
+    "meaning_en": "Theorems constraining the constructor form of values of a given type.",
+    "forbidden": [
+      "정규 형태 정리"
+    ]
+  },
+  "progress": {
+    "ko": "진행",
+    "en": "progress",
+    "first_chapter": "m3-1",
+    "first_href": "chapter-m3-1/index.html",
+    "meaning_ko": "잘 타입된 닫힌 항은 값이거나 다음 단계가 있다는 성질.",
+    "meaning_en": "The property that a well-typed closed term is a value or can take a step.",
+    "forbidden": [
+      "진행성 정리"
+    ]
+  },
+  "preservation": {
+    "ko": "보존",
+    "en": "preservation",
+    "first_chapter": "m3-1",
+    "first_href": "chapter-m3-1/index.html",
+    "meaning_ko": "한 걸음 전후에 선택한 타입을 유지할 수 있다는 성질.",
+    "meaning_en": "The property that the chosen type of a term remains valid across a step.",
+    "forbidden": [
+      "타입 보존성 정리"
+    ]
+  },
+  "product type": {
+    "ko": "곱 타입",
+    "en": "product type",
+    "first_chapter": "m3-2",
+    "first_href": "chapter-m3-2/index.html",
+    "meaning_ko": "두 성분을 함께 보관하는 타입.",
+    "meaning_en": "A type that stores both components together.",
+    "forbidden": []
+  },
+  "sum type": {
+    "ko": "합 타입",
+    "en": "sum type",
+    "first_chapter": "m3-2",
+    "first_href": "chapter-m3-2/index.html",
+    "meaning_ko": "두 생성자 중 선택한 태그와 그 payload를 보관하는 타입.",
+    "meaning_en": "A type storing the chosen tag and payload of one of two constructors.",
+    "forbidden": []
+  },
+  "fold": {
+    "ko": "접기",
+    "en": "fold",
+    "first_chapter": "m3-2",
+    "first_href": "chapter-m3-2/index.html",
+    "meaning_ko": "재귀 데이터의 각 생성자에 결과 조합 규칙을 주는 연산.",
+    "meaning_en": "An operation combining results according to a rule for each constructor of recursive data.",
+    "forbidden": []
+  },
+  "iso-recursive type": {
+    "ko": "iso-재귀 타입",
+    "en": "iso-recursive type",
+    "first_chapter": "m3-2",
+    "first_href": "chapter-m3-2/index.html",
+    "meaning_ko": "접은 타입과 한 층 전개를 명시적 변환으로 연결하는 타입.",
+    "meaning_en": "A type related to its one-layer unfolding by explicit conversions.",
+    "forbidden": []
+  },
+  "equi-recursive type": {
+    "ko": "equi-재귀 타입",
+    "en": "equi-recursive type",
+    "first_chapter": "m3-2",
+    "first_href": "chapter-m3-2/index.html",
+    "meaning_ko": "한 층 전개와 원래 타입을 타입 동등성에서 동일하게 취급하는 타입.",
+    "meaning_en": "A type equal by type equality to its one-layer unfolding.",
+    "forbidden": []
+  },
+  "strict positivity": {
+    "ko": "엄격 양성",
+    "en": "strict positivity",
+    "first_chapter": "m3-2",
+    "first_href": "chapter-m3-2/index.html",
+    "meaning_ko": "귀납 선언의 재귀 타입이 생성자 인수 안에서 나타날 수 있는 위치를 제한하는 조건.",
+    "meaning_en": "A condition restricting where the recursive type can occur in constructor argument types.",
+    "forbidden": []
+  },
+  "universal type": {
+    "ko": "보편 타입",
+    "en": "universal type",
+    "first_chapter": "m3-3",
+    "first_href": "chapter-m3-3/index.html",
+    "meaning_ko": "선택한 임의의 잘 구성된 타입에서 열 수 있는 타입.",
+    "meaning_en": "A type that can be instantiated at any chosen well-formed type.",
+    "forbidden": []
+  },
+  "type abstraction": {
+    "ko": "타입 추상",
+    "en": "type abstraction",
+    "first_chapter": "m3-3",
+    "first_href": "chapter-m3-3/index.html",
+    "meaning_ko": "타입 변수를 새롭게 묶어 보편 값을 만드는 항.",
+    "meaning_en": "A term binding a new type variable to construct a polymorphic value.",
+    "forbidden": []
+  },
+  "type application": {
+    "ko": "타입 적용",
+    "en": "type application",
+    "first_chapter": "m3-3",
+    "first_href": "chapter-m3-3/index.html",
+    "meaning_ko": "보편 항에 타입을 주어 양화된 본체를 여는 항.",
+    "meaning_en": "A term supplying a type to a polymorphic term and opening its quantified body.",
+    "forbidden": []
+  },
+  "impredicative polymorphism": {
+    "ko": "비서술적 다형성",
+    "en": "impredicative polymorphism",
+    "first_chapter": "m3-3",
+    "first_href": "chapter-m3-3/index.html",
+    "meaning_ko": "양화 타입도 양화의 인수로 허용하는 다형성.",
+    "meaning_en": "Polymorphism allowing quantified types as arguments to quantifiers.",
+    "forbidden": []
+  },
+  "Church encoding": {
+    "ko": "Church 인코딩",
+    "en": "Church encoding",
+    "first_chapter": "m3-3",
+    "first_href": "chapter-m3-3/index.html",
+    "meaning_ko": "데이터를 그 데이터의 소비 규칙을 구현하는 함수로 표현하는 방식.",
+    "meaning_en": "Representing data by functions that implement how it is consumed.",
+    "forbidden": []
+  },
+  "type erasure": {
+    "ko": "타입 소거",
+    "en": "type erasure",
+    "first_chapter": "m3-3",
+    "first_href": "chapter-m3-3/index.html",
+    "meaning_ko": "명시적 타입 정보와 타입 전용 항 구조를 지우는 변환.",
+    "meaning_en": "A transformation removing explicit type information and type-only term constructs.",
+    "forbidden": []
+  },
+  "monotype": {
+    "ko": "단형",
+    "en": "monotype",
+    "first_chapter": "m3-4",
+    "first_href": "chapter-m3-4/index.html",
+    "meaning_ko": "내부에 보편 양화가 없는 타입.",
+    "meaning_en": "A type with no internal universal quantification.",
+    "forbidden": []
+  },
+  "type scheme": {
+    "ko": "타입 스킴",
+    "en": "type scheme",
+    "first_chapter": "m3-4",
+    "first_href": "chapter-m3-4/index.html",
+    "meaning_ko": "단형 앞에 양화 변수 목록을 붙인 타입 선언.",
+    "meaning_en": "A type specification consisting of a monotype preceded by quantified variables.",
+    "forbidden": []
+  },
+  "generalization": {
+    "ko": "일반화",
+    "en": "generalization",
+    "first_chapter": "m3-4",
+    "first_href": "chapter-m3-4/index.html",
+    "meaning_ko": "환경에 자유롭지 않은 타입 변수를 양화하는 연산.",
+    "meaning_en": "Quantifying type variables that are not free in the environment.",
+    "forbidden": []
+  },
+  "instantiation": {
+    "ko": "구체화",
+    "en": "instantiation",
+    "first_chapter": "m3-4",
+    "first_href": "chapter-m3-4/index.html",
+    "meaning_ko": "양화 변수를 단형으로 바꿔 한 번의 사용 타입을 만드는 연산.",
+    "meaning_en": "Replacing quantified variables by monotypes to produce a type for one use.",
+    "forbidden": []
+  },
+  "occurs check": {
+    "ko": "등장 검사",
+    "en": "occurs check",
+    "first_chapter": "m3-4",
+    "first_href": "chapter-m3-4/index.html",
+    "meaning_ko": "매핑하려는 변수가 우변의 진부분에 든 순환 제약을 거르는 검사.",
+    "meaning_en": "The check rejecting a cyclic constraint when the variable being mapped occurs in a strict subterm of the right-hand side.",
+    "forbidden": []
+  },
+  "principal type scheme": {
+    "ko": "주된 타입 스킴",
+    "en": "principal type scheme",
+    "first_chapter": "m3-4",
+    "first_href": "chapter-m3-4/index.html",
+    "meaning_ko": "같은 문맥에서 가능한 타입을 인스턴스로 모두 포괄하는 스킴.",
+    "meaning_en": "A scheme whose instances include all possible types in the same context.",
+    "forbidden": []
+  },
+  "synthesis": {
+    "ko": "합성",
+    "en": "synthesis",
+    "first_chapter": "m3-5",
+    "first_href": "chapter-m3-5/index.html",
+    "meaning_ko": "항과 문맥으로 타입을 출력하는 판단.",
+    "meaning_en": "A judgment producing a type from a term and context.",
+    "forbidden": []
+  },
+  "checking": {
+    "ko": "검사",
+    "en": "checking",
+    "first_chapter": "m3-5",
+    "first_href": "chapter-m3-5/index.html",
+    "meaning_ko": "입력으로 받은 기대 타입과 항이 맞는지 확인하는 판단.",
+    "meaning_en": "A judgment verifying that a term fits an expected type supplied as input.",
+    "forbidden": []
+  },
+  "annotation": {
+    "ko": "주석",
+    "en": "annotation",
+    "first_chapter": "m3-5",
+    "first_href": "chapter-m3-5/index.html",
+    "meaning_ko": "검사할 타입을 구문에 공급해 합성을 가능하게 하는 정보.",
+    "meaning_en": "Syntax supplying a type to check so that the annotated term can synthesize.",
+    "forbidden": []
+  },
+  "mode correctness": {
+    "ko": "모드 정합성",
+    "en": "mode correctness",
+    "first_chapter": "m3-5",
+    "first_href": "chapter-m3-5/index.html",
+    "meaning_ko": "규칙을 적용할 때 각 입력이 이미 사용 가능한지 따지는 성질.",
+    "meaning_en": "The property that each input is already available when a rule needs it.",
+    "forbidden": []
+  },
+  "elaboration": {
+    "ko": "정교화",
+    "en": "elaboration",
+    "first_chapter": "m3-5",
+    "first_href": "chapter-m3-5/index.html",
+    "meaning_ko": "표면 구문을 더 명시적인 내부 항과 유도로 바꾸는 과정.",
+    "meaning_en": "Translating surface syntax into a more explicit internal term and derivation.",
+    "forbidden": []
+  },
+  "subsumption": {
+    "ko": "포섭",
+    "en": "subsumption",
+    "first_chapter": "m3-6",
+    "first_href": "chapter-m3-6/index.html",
+    "meaning_ko": "서브타입의 항을 상위 타입으로 사용할 수 있게 하는 규칙.",
+    "meaning_en": "A rule allowing a term of a subtype to be used at a supertype.",
+    "forbidden": []
+  },
+  "contravariance": {
+    "ko": "반변",
+    "en": "contravariance",
+    "first_chapter": "m3-6",
+    "first_href": "chapter-m3-6/index.html",
+    "meaning_ko": "구성 타입의 서브타이핑 방향이 구성 요소에서 뒤집히는 성질.",
+    "meaning_en": "Reversal of the subtyping direction at a component of a constructed type.",
+    "forbidden": []
+  },
+  "existential type": {
+    "ko": "존재 타입",
+    "en": "existential type",
+    "first_chapter": "m3-6",
+    "first_href": "chapter-m3-6/index.html",
+    "meaning_ko": "실제 표현 타입 하나와 그 표현에 의존하는 구현을 묶는 타입.",
+    "meaning_en": "A type packaging a particular representation type with an implementation that depends on it.",
+    "forbidden": []
+  },
+  "representation independence": {
+    "ko": "표현 독립성",
+    "en": "representation independence",
+    "first_chapter": "m3-6",
+    "first_href": "chapter-m3-6/index.html",
+    "meaning_ko": "공개 계약을 사용하는 관찰이 내부 표현 선택의 차이를 구별하지 못하는 성질.",
+    "meaning_en": "The property that observations through a public contract cannot distinguish internal representation choices.",
+    "forbidden": []
+  },
+  "kind": {
+    "ko": "종",
+    "en": "kind",
+    "first_chapter": "m3-6",
+    "first_href": "chapter-m3-6/index.html",
+    "meaning_ko": "타입 수준 식을 값의 타입 또는 타입 연산자 등으로 분류하는 정보.",
+    "meaning_en": "A classification of type expressions, such as term types and type operators.",
+    "forbidden": []
+  },
+  "functor": {
+    "ko": "모듈 함수",
+    "en": "functor",
+    "first_chapter": "m3-6",
+    "first_href": "chapter-m3-6/index.html",
+    "meaning_ko": "모듈을 받아 모듈을 산출하는 모듈 언어의 장치.",
+    "meaning_en": "A module language construct that takes a module and returns a module.",
+    "forbidden": []
+  },
+  "observation": {
+    "ko": "관찰",
+    "en": "observation",
+    "first_chapter": "m4-1",
+    "first_href": "chapter-m4-1/index.html",
+    "meaning_ko": "닫힌 실행에서 외부에 드러난다고 정한 결과.",
+    "meaning_en": "An outcome designated as externally visible in a closed execution.",
+    "forbidden": []
+  },
+  "contextual equivalence": {
+    "ko": "문맥 동치",
+    "en": "contextual equivalence",
+    "first_chapter": "m4-1",
+    "first_href": "chapter-m4-1/index.html",
+    "meaning_ko": "모든 닫는 관찰 문맥에서 같은 관찰을 내는 관계.",
+    "meaning_en": "A relation giving identical observations in every closing observation context.",
+    "forbidden": [
+      "문맥적 동등성"
+    ]
+  },
+  "observable type": {
+    "ko": "관찰 타입",
+    "en": "observable type",
+    "first_chapter": "m4-1",
+    "first_href": "chapter-m4-1/index.html",
+    "meaning_ko": "실행 결과를 직접 구별할 수 있는 타입.",
+    "meaning_en": "A type whose execution results can be distinguished directly.",
+    "forbidden": []
+  },
+  "closing substitution": {
+    "ko": "닫는 대입",
+    "en": "closing substitution",
+    "first_chapter": "m4-1",
+    "first_href": "chapter-m4-1/index.html",
+    "meaning_ko": "열린 항의 자유 변수에 닫힌 항 또는 값을 공급하는 대입.",
+    "meaning_en": "A substitution supplying closed terms or values for the free variables of an open term.",
+    "forbidden": []
+  },
+  "congruence": {
+    "ko": "합동",
+    "en": "congruence",
+    "first_chapter": "m4-1",
+    "first_href": "chapter-m4-1/index.html",
+    "meaning_ko": "같은 구문 위치에 교체해 넣어도 관계가 보존되는 성질.",
+    "meaning_en": "Preservation of a relation when related terms are inserted at the same syntactic position.",
+    "forbidden": []
+  },
+  "context lemma": {
+    "ko": "문맥 보조정리",
+    "en": "context lemma",
+    "first_chapter": "m4-1",
+    "first_href": "chapter-m4-1/index.html",
+    "meaning_ko": "특정 실험 집합이 모든 문맥을 대표함을 보이는 정리.",
+    "meaning_en": "A theorem showing that a selected set of tests represents all contexts.",
+    "forbidden": []
+  },
+  "unary logical relation": {
+    "ko": "단항 논리적 관계",
+    "en": "unary logical relation",
+    "first_chapter": "m4-2",
+    "first_href": "chapter-m4-2/index.html",
+    "meaning_ko": "타입의 구조를 따라 정해지는 항 또는 값의 술어.",
+    "meaning_en": "A predicate on terms or values defined by the structure of types.",
+    "forbidden": []
+  },
+  "fundamental theorem": {
+    "ko": "기본 정리",
+    "en": "fundamental theorem",
+    "first_chapter": "m4-2",
+    "first_href": "chapter-m4-2/index.html",
+    "meaning_ko": "타입 유도가 자신에 대응하는 논리적 성질을 만족한다는 귀납 정리.",
+    "meaning_en": "An inductive theorem that a typing derivation satisfies its associated logical property.",
+    "forbidden": []
+  },
+  "closure": {
+    "ko": "클로저",
+    "en": "closure",
+    "first_chapter": "m4-2",
+    "first_href": "chapter-m4-2/index.html",
+    "meaning_ko": "함수 본문과 정의 시점의 환경을 함께 저장한 값.",
+    "meaning_en": "A value storing a function body and its definition-site environment.",
+    "forbidden": []
+  },
+  "weak normalization": {
+    "ko": "약정규화",
+    "en": "weak normalization",
+    "first_chapter": "m4-2",
+    "first_href": "chapter-m4-2/index.html",
+    "meaning_ko": "지정한 환원 관계에서 정규형에 이르는 경로가 존재함.",
+    "meaning_en": "Existence of a path to a normal form in a specified relation.",
+    "forbidden": []
+  },
+  "environment relation": {
+    "ko": "환경 관계",
+    "en": "environment relation",
+    "first_chapter": "m4-2",
+    "first_href": "chapter-m4-2/index.html",
+    "meaning_ko": "각 문맥 항목에 그 타입에서 좋은 값을 짝짓는 관계.",
+    "meaning_en": "A relation pairing each context entry with a value good at its type.",
+    "forbidden": []
+  },
+  "relational parametricity": {
+    "ko": "매개변수성",
+    "en": "relational parametricity",
+    "first_chapter": "m4-3",
+    "first_href": "chapter-m4-3/index.html",
+    "meaning_ko": "타입 인스턴스 사이에서 선택한 관계를 다형 계산이 보존하는 성질.",
+    "meaning_en": "Preservation of chosen relations between type instances by polymorphic computations.",
+    "forbidden": []
+  },
+  "relational environment": {
+    "ko": "관계 환경",
+    "en": "relational environment",
+    "first_chapter": "m4-3",
+    "first_href": "chapter-m4-3/index.html",
+    "meaning_ko": "타입 변수마다 양쪽 타입과 그 사이의 관계를 정하는 대응.",
+    "meaning_en": "An assignment of a pair of types and a relation to each type variable.",
+    "forbidden": []
+  },
+  "abstraction theorem": {
+    "ko": "추상화 정리",
+    "en": "abstraction theorem",
+    "first_chapter": "m4-3",
+    "first_href": "chapter-m4-3/index.html",
+    "meaning_ko": "타이핑된 항의 두 관련 해석이 그 타입의 관계를 만족함을 보이는 정리.",
+    "meaning_en": "The theorem that two related interpretations of a well-typed term are related at its type.",
+    "forbidden": []
+  },
+  "free theorem": {
+    "ko": "공짜 정리",
+    "en": "free theorem",
+    "first_chapter": "m4-3",
+    "first_href": "chapter-m4-3/index.html",
+    "meaning_ko": "타입의 관계 해석에 특정 관계를 넣어 도출한 프로그램 등식이나 함의.",
+    "meaning_en": "A program equation or implication obtained by instantiating a type's relational interpretation.",
+    "forbidden": []
+  },
+  "graph relation": {
+    "ko": "그래프 관계",
+    "en": "graph relation",
+    "first_chapter": "m4-3",
+    "first_href": "chapter-m4-3/index.html",
+    "meaning_ko": "함수 f에 대해 f(a)=b인 두 값을 연결하는 관계.",
+    "meaning_en": "For a function f, the relation pairing a with b when f(a)=b.",
+    "forbidden": []
+  },
+  "labelled transition system": {
+    "ko": "라벨 전이 시스템",
+    "en": "labelled transition system",
+    "first_chapter": "m4-4",
+    "first_href": "chapter-m4-4/index.html",
+    "meaning_ko": "어떤 상태에서 어떤 관찰을 내고 다음 상태로 가는지 정한 관계.",
+    "meaning_en": "A relation specifying which observation takes a state to which successor.",
+    "forbidden": []
+  },
+  "bisimulation": {
+    "ko": "쌍시뮬레이션",
+    "en": "bisimulation",
+    "first_chapter": "m4-4",
+    "first_href": "chapter-m4-4/index.html",
+    "meaning_ko": "양쪽의 한 걸음 전이에 서로 응답할 수 있는 후속 쌍을 주는 관계.",
+    "meaning_en": "A relation supplying related successors that match one-step transitions from either side.",
+    "forbidden": [
+      "쌍모사"
+    ]
+  },
+  "coinduction": {
+    "ko": "공귀납",
+    "en": "coinduction",
+    "first_chapter": "m4-4",
+    "first_href": "chapter-m4-4/index.html",
+    "meaning_ko": "후보가 한 단계 의무를 보존함을 보여 최대 고정점에 속함을 증명하는 방법.",
+    "meaning_en": "Proving membership in a greatest fixed point by showing a candidate preserves one-step obligations.",
+    "forbidden": []
+  },
+  "finite approximation": {
+    "ko": "유한 관찰 근사",
+    "en": "finite approximation",
+    "first_chapter": "m4-4",
+    "first_href": "chapter-m4-4/index.html",
+    "meaning_ko": "제한한 횟수까지만 전이 대응을 확인하는 관계.",
+    "meaning_en": "A relation checking matching transitions only up to a given bound.",
+    "forbidden": []
+  },
+  "step-indexing": {
+    "ko": "단계 인덱싱",
+    "en": "step-indexing",
+    "first_chapter": "m4-4",
+    "first_href": "chapter-m4-4/index.html",
+    "meaning_ko": "남은 계산 단계의 자연수 인덱스로 프로그램 관계의 재귀 정의를 정초화하는 방법.",
+    "meaning_en": "Making recursive program relations well-founded using a natural number index for remaining steps.",
+    "forbidden": []
+  },
+  "downward closure": {
+    "ko": "하향 닫힘",
+    "en": "downward closure",
+    "first_chapter": "m4-4",
+    "first_href": "chapter-m4-4/index.html",
+    "meaning_ko": "높은 인덱스에서 성립하는 관계가 낮은 인덱스에서도 성립하는 성질.",
+    "meaning_en": "Preservation of a relation when its index is decreased.",
+    "forbidden": []
+  },
+  "CEK machine": {
+    "ko": "CEK 기계",
+    "en": "CEK machine",
+    "first_chapter": "m4-5",
+    "first_href": "chapter-m4-5/index.html",
+    "meaning_ko": "제어·환경·연속체를 상태로 쓰는 호출값 추상 기계.",
+    "meaning_en": "A call-by-value abstract machine with control, environment, and continuation in its state.",
+    "forbidden": []
+  },
+  "continuation": {
+    "ko": "연속체",
+    "en": "continuation",
+    "first_chapter": "m4-5",
+    "first_href": "chapter-m4-5/index.html",
+    "meaning_ko": "계산의 현재 결과를 받고 이후에 실행할 일을 나타낸 값 또는 구조.",
+    "meaning_en": "A value or structure specifying what to do after receiving the current computation's result.",
+    "forbidden": []
+  },
+  "continuation-passing style": {
+    "ko": "CPS",
+    "en": "continuation-passing style",
+    "first_chapter": "m4-5",
+    "first_href": "chapter-m4-5/index.html",
+    "meaning_ko": "다음 할 일을 명시적인 함수 인수로 넘기는 표현 방식.",
+    "meaning_en": "A presentation passing the remaining work as an explicit function argument.",
+    "forbidden": []
+  },
+  "defunctionalization": {
+    "ko": "탈함수화",
+    "en": "defunctionalization",
+    "first_chapter": "m4-5",
+    "first_href": "chapter-m4-5/index.html",
+    "meaning_ko": "한정된 함수 모양을 데이터와 디스패치로 표현하는 변환.",
+    "meaning_en": "A transformation representing a fixed collection of function forms using data and dispatch.",
+    "forbidden": []
+  },
+  "closure conversion": {
+    "ko": "클로저 변환",
+    "en": "closure conversion",
+    "first_chapter": "m4-5",
+    "first_href": "chapter-m4-5/index.html",
+    "meaning_ko": "자유 변수를 환경 데이터로 드러내고 코드와 짝짓는 변환.",
+    "meaning_en": "A transformation exposing free variables as environment data paired with code.",
+    "forbidden": []
+  },
+  "A-normal form": {
+    "ko": "ANF",
+    "en": "A-normal form",
+    "first_chapter": "m4-5",
+    "first_href": "chapter-m4-5/index.html",
+    "meaning_ko": "중간 계산을 let으로 이름 붙여 연산 인수를 원자화하는 형식.",
+    "meaning_en": "A form naming intermediate computations with let bindings so operation arguments are atomic.",
+    "forbidden": []
+  },
+  "dependent context": {
+    "ko": "의존 문맥",
+    "en": "dependent context",
+    "first_chapter": "m5-1",
+    "first_href": "chapter-m5-1/index.html",
+    "meaning_ko": "뒤 선언의 타입이 앞에서 선언한 항을 참조할 수 있는 문맥.",
+    "meaning_en": "A context allowing the type of a later declaration to refer to earlier terms.",
+    "forbidden": []
+  },
+  "type family": {
+    "ko": "타입 족",
+    "en": "type family",
+    "first_chapter": "m5-1",
+    "first_href": "chapter-m5-1/index.html",
+    "meaning_ko": "인덱스 항을 받아 그 항에 의존하는 타입을 정하는 표현.",
+    "meaning_en": "An expression specifying a type depending on an index term.",
+    "forbidden": []
+  },
+  "dependent function type": {
+    "ko": "Π 타입",
+    "en": "dependent function type",
+    "first_chapter": "m5-1",
+    "first_href": "chapter-m5-1/index.html",
+    "meaning_ko": "입력을 대입한 타입에서 결과를 돌려주는 함수 타입.",
+    "meaning_en": "A function type returning results in the type obtained by substituting the input.",
+    "forbidden": []
+  },
+  "dependent pair type": {
+    "ko": "Σ 타입",
+    "en": "dependent pair type",
+    "first_chapter": "m5-1",
+    "first_href": "chapter-m5-1/index.html",
+    "meaning_ko": "첫 성분을 대입한 타입에서 둘째 성분을 갖는 쌍 타입.",
+    "meaning_en": "A pair type whose second component has the type obtained by substituting the first.",
+    "forbidden": []
+  },
+  "conversion": {
+    "ko": "변환",
+    "en": "conversion",
+    "first_chapter": "m5-1",
+    "first_href": "chapter-m5-1/index.html",
+    "meaning_ko": "정의적으로 같은 타입에 기존 항을 다시 분류하는 규칙.",
+    "meaning_en": "Reclassifying an existing term at a definitionally equal type.",
+    "forbidden": []
+  },
+  "definitional equality": {
+    "ko": "정의적 동일성",
+    "en": "definitional equality",
+    "first_chapter": "m5-2",
+    "first_href": "chapter-m5-2/index.html",
+    "meaning_ko": "계산과 규칙에 따라 변환에 사용할 수 있는 판단 수준의 동일성.",
+    "meaning_en": "Judgment-level equality available for conversion by computation and the rules of the theory.",
+    "forbidden": []
+  },
+  "identity type": {
+    "ko": "동일성 타입",
+    "en": "identity type",
+    "first_chapter": "m5-2",
+    "first_href": "chapter-m5-2/index.html",
+    "meaning_ko": "같은 타입의 두 항 사이의 증거를 항으로 받는 타입.",
+    "meaning_en": "A type whose inhabitants are evidence of equality of two terms of one type.",
+    "forbidden": []
+  },
+  "motive": {
+    "ko": "제거 동기",
+    "en": "motive",
+    "first_chapter": "m5-2",
+    "first_href": "chapter-m5-2/index.html",
+    "meaning_ko": "제거자가 결과를 돌려줄 때 인덱스와 증거에 따라 바뀌는 타입 족.",
+    "meaning_en": "A type family determining an eliminator's result type from its indices and evidence.",
+    "forbidden": []
+  },
+  "path induction": {
+    "ko": "경로 귀납",
+    "en": "path induction",
+    "first_chapter": "m5-2",
+    "first_href": "chapter-m5-2/index.html",
+    "meaning_ko": "움직이는 끝점과 동일성 증거를 반사성 분기에서 처리하는 제거 원리.",
+    "meaning_en": "An elimination principle treating the moving endpoint and identity proof in a reflexive base case.",
+    "forbidden": []
+  },
+  "transport": {
+    "ko": "전달",
+    "en": "transport",
+    "first_chapter": "m5-2",
+    "first_href": "chapter-m5-2/index.html",
+    "meaning_ko": "동일성 경로를 따라 타입 족의 한 섬유에서 다른 섬유로 항을 보냄.",
+    "meaning_en": "Moving a term along an identity path between fibers of a type family.",
+    "forbidden": []
+  },
+  "equality reflection": {
+    "ko": "동일성 반영",
+    "en": "equality reflection",
+    "first_chapter": "m5-2",
+    "first_href": "chapter-m5-2/index.html",
+    "meaning_ko": "동일성 증거에서 정의적 동일성 판단을 얻도록 허용하는 별도 규칙.",
+    "meaning_en": "A separate rule allowing a derivation of definitional equality from identity evidence.",
+    "forbidden": []
+  },
+  "universe": {
+    "ko": "우주",
+    "en": "universe",
+    "first_chapter": "m5-3",
+    "first_href": "chapter-m5-3/index.html",
+    "meaning_ko": "타입 표현을 자신보다 높은 층에 속하는 항으로 다루기 위한 분류.",
+    "meaning_en": "A classification treating type expressions as terms that themselves inhabit higher levels.",
+    "forbidden": []
+  },
+  "cumulativity": {
+    "ko": "누적성",
+    "en": "cumulativity",
+    "first_chapter": "m5-3",
+    "first_href": "chapter-m5-3/index.html",
+    "meaning_ko": "낮은 우주에서 검사한 타입을 더 높은 우주에서도 쓰게 하는 규칙.",
+    "meaning_en": "The rule allowing a type checked in a lower universe to be used in a higher one.",
+    "forbidden": []
+  },
+  "predicativity": {
+    "ko": "서술성",
+    "en": "predicativity",
+    "first_chapter": "m5-3",
+    "first_href": "chapter-m5-3/index.html",
+    "meaning_ko": "정의가 양화하는 범위와 결과 우주 사이의 층을 제한하는 성질.",
+    "meaning_en": "A restriction connecting the levels quantified over by a definition and the level of its result.",
+    "forbidden": []
+  },
+  "recursor": {
+    "ko": "재귀자",
+    "en": "recursor",
+    "first_chapter": "m5-3",
+    "first_href": "chapter-m5-3/index.html",
+    "meaning_ko": "생성자별 분기와 재귀 결과를 받아 귀납 값을 소비하는 연산.",
+    "meaning_en": "An operation consuming inductive data using per-constructor branches and recursive results.",
+    "forbidden": []
+  },
+  "index": {
+    "ko": "지표",
+    "en": "index",
+    "first_chapter": "m5-3",
+    "first_href": "chapter-m5-3/index.html",
+    "meaning_ko": "생성자 결과마다 달라져 어떤 생성자가 가능한지 제한하는 인자.",
+    "meaning_en": "An argument that can vary in constructor results and constrain which constructors are available.",
+    "forbidden": []
+  },
+  "impredicativity": {
+    "ko": "비서술성",
+    "en": "impredicativity",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "결과 명제 자체가 포함되는 범위를 양화해도 결과를 같은 명제 우주에 둘 수 있는 성질.",
+    "meaning_en": "The property that a proposition can quantify over a range containing itself and remain in the same universe of propositions.",
+    "forbidden": []
+  },
+  "proof irrelevance": {
+    "ko": "증명 무관성",
+    "en": "proof irrelevance",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "같은 명제의 두 증거를 동일하게 취급하는 성질.",
+    "meaning_en": "Treating any two proofs of the same proposition as equal.",
+    "forbidden": []
+  },
+  "large elimination": {
+    "ko": "큰 제거",
+    "en": "large elimination",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "명제 증거를 제거해 데이터 우주의 항을 만드는 제거.",
+    "meaning_en": "Eliminating proof evidence to produce a term in a data universe.",
+    "forbidden": []
+  },
+  "quotient": {
+    "ko": "몫",
+    "en": "quotient",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "주어진 관계의 원소들을 동일한 관찰 단위로 취급하는 타입.",
+    "meaning_en": "A type treating elements related by a given relation as the same unit of observation.",
+    "forbidden": []
+  },
+  "respectfulness": {
+    "ko": "존중 조건",
+    "en": "respectfulness",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "관계로 연결된 대표원에서 함수 결과가 같다는 조건.",
+    "meaning_en": "Equality of function results on related representatives.",
+    "forbidden": []
+  },
+  "function extensionality": {
+    "ko": "함수 외연성",
+    "en": "function extensionality",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "점별로 같은 두 함수의 명제적 동일성을 얻는 원리.",
+    "meaning_en": "The principle giving propositional equality of functions that agree pointwise.",
+    "forbidden": []
+  },
+  "propositional extensionality": {
+    "ko": "명제 외연성",
+    "en": "propositional extensionality",
+    "first_chapter": "m5-4",
+    "first_href": "chapter-m5-4/index.html",
+    "meaning_ko": "논리적으로 동치인 두 명제의 명제적 동일성을 얻는 원리.",
+    "meaning_en": "The principle giving propositional equality of logically equivalent propositions.",
+    "forbidden": []
+  },
+  "normalization by evaluation": {
+    "ko": "평가에 의한 정규화",
+    "en": "normalization by evaluation",
+    "first_chapter": "m5-5",
+    "first_href": "chapter-m5-5/index.html",
+    "meaning_ko": "의미 영역으로 평가한 값을 다시 정규 구문으로 읽는 방법.",
+    "meaning_en": "Evaluating into a semantic domain and reading the value back into normal syntax.",
+    "forbidden": [
+      "평가 정규화법"
+    ]
+  },
+  "neutral term": {
+    "ko": "중립항",
+    "en": "neutral term",
+    "first_chapter": "m5-5",
+    "first_href": "chapter-m5-5/index.html",
+    "meaning_ko": "변수를 머리로 하여 제거를 더 계산할 수 없는 항.",
+    "meaning_en": "A term headed by a variable with an elimination that cannot compute further.",
+    "forbidden": []
+  },
+  "de Bruijn level": {
+    "ko": "레벨",
+    "en": "de Bruijn level",
+    "first_chapter": "m5-5",
+    "first_href": "chapter-m5-5/index.html",
+    "meaning_ko": "가장 오래된 바인더부터 세어 범위가 늘어도 유지되는 위치 표기.",
+    "meaning_en": "A position numbered from the oldest binder, unchanged under context extension.",
+    "forbidden": []
+  },
+  "reflection": {
+    "ko": "반영",
+    "en": "reflection",
+    "first_chapter": "m5-5",
+    "first_href": "chapter-m5-5/index.html",
+    "meaning_ko": "열린 변수나 중립 구문을 의미 값으로 올리는 연산.",
+    "meaning_en": "Taking an open variable or neutral syntax into the semantic domain.",
+    "forbidden": []
+  },
+  "readback, reification": {
+    "ko": "재구성",
+    "en": "readback, reification",
+    "first_chapter": "m5-5",
+    "first_href": "chapter-m5-5/index.html",
+    "meaning_ko": "의미 값에서 현재 문맥의 정규 구문을 되찾는 연산.",
+    "meaning_en": "Recovering normal syntax in the current context from a semantic value.",
+    "forbidden": []
+  },
+  "η-long normal form": {
+    "ko": "η-긴 정규형",
+    "en": "η-long normal form",
+    "first_chapter": "m5-5",
+    "first_href": "chapter-m5-5/index.html",
+    "meaning_ko": "함수 등 지정된 타입에서 η로 도입 모양을 드러내는 정규형.",
+    "meaning_en": "A normal form exposing introduction shapes by η at specified types such as functions.",
+    "forbidden": []
+  },
+  "kernel": {
+    "ko": "커널",
+    "en": "kernel",
+    "first_chapter": "m5-6",
+    "first_href": "chapter-m5-6/index.html",
+    "meaning_ko": "핵심 표현과 선언을 형식 체계의 규칙으로 검사하는 부분.",
+    "meaning_en": "The component checking core expressions and declarations against the formal rules.",
+    "forbidden": []
+  },
+  "type formation": {
+    "ko": "타입 형성",
+    "en": "type formation",
+    "first_chapter": "m5-6",
+    "first_href": "chapter-m5-6/index.html",
+    "meaning_ko": "주어진 표현을 타입으로 쓸 수 있음을 확립하는 판단.",
+    "meaning_en": "A judgment establishing that an expression can be used as a type.",
+    "forbidden": []
+  },
+  "morphism": {
+    "ko": "사상",
+    "en": "morphism",
+    "first_chapter": "m6-1",
+    "first_href": "chapter-m6-1/index.html",
+    "meaning_ko": "한 객체에서 다른 객체로 가며 타입이 맞을 때 합성하는 화살표.",
+    "meaning_en": "An arrow from one object to another, composable when the types match.",
+    "forbidden": []
+  },
+  "universal property": {
+    "ko": "보편 성질",
+    "en": "universal property",
+    "first_chapter": "m6-1",
+    "first_href": "chapter-m6-1/index.html",
+    "meaning_ko": "임의의 시험 객체와 사상이 충족하는 존재·유일 조건.",
+    "meaning_en": "An existence and uniqueness condition over arbitrary test objects and arrows.",
+    "forbidden": []
+  },
+  "adjunction": {
+    "ko": "수반",
+    "en": "adjunction",
+    "first_chapter": "m6-1",
+    "first_href": "chapter-m6-1/index.html",
+    "meaning_ko": "두 방향의 사상 공간 사이에 양 변수로 자연스러운 전단사가 있는 함자 쌍.",
+    "meaning_en": "A pair of functors with a bijection between corresponding hom sets, natural in both variables.",
+    "forbidden": []
+  },
+  "exponential object": {
+    "ko": "지수 객체",
+    "en": "exponential object",
+    "first_chapter": "m6-1",
+    "first_href": "chapter-m6-1/index.html",
+    "meaning_ko": "평가와 커링으로 함수 타입을 해석하는 객체.",
+    "meaning_en": "An object interpreting a function type by evaluation and currying.",
+    "forbidden": []
+  },
+  "natural transformation": {
+    "ko": "자연변환",
+    "en": "natural transformation",
+    "first_chapter": "m6-1",
+    "first_href": "chapter-m6-1/index.html",
+    "meaning_ko": "화살표에 대한 함자 작용과 교환하는 성분 사상의 가족.",
+    "meaning_en": "A family of component arrows commuting with the functors' actions on arrows.",
+    "forbidden": []
+  },
+  "complete lattice": {
+    "ko": "완비 격자",
+    "en": "complete lattice",
+    "first_chapter": "m6-2",
+    "first_href": "chapter-m6-2/index.html",
+    "meaning_ko": "임의의 부분집합에 최소 상계와 최대 하계가 존재하는 부분순서.",
+    "meaning_en": "A partial order with a least upper bound and greatest lower bound for each subset.",
+    "forbidden": []
+  },
+  "monotonicity": {
+    "ko": "단조성",
+    "en": "monotonicity",
+    "first_chapter": "m6-2",
+    "first_href": "chapter-m6-2/index.html",
+    "meaning_ko": "입력 사이의 순서를 출력 사이에서도 보존하는 성질.",
+    "meaning_en": "Preservation in the output of the order between inputs.",
+    "forbidden": []
+  },
+  "Scott continuity": {
+    "ko": "Scott 연속성",
+    "en": "Scott continuity",
+    "first_chapter": "m6-2",
+    "first_href": "chapter-m6-2/index.html",
+    "meaning_ko": "단조 함수가 유향 집합의 상한을 보존하는 성질.",
+    "meaning_en": "Preservation of directed suprema by a monotone function.",
+    "forbidden": []
+  },
+  "adequacy": {
+    "ko": "적합성",
+    "en": "adequacy",
+    "first_chapter": "m6-2",
+    "first_href": "chapter-m6-2/index.html",
+    "meaning_ko": "표시 의미와 선택한 연산적 관찰을 연결하는 성질.",
+    "meaning_en": "Correspondence between a denotation and the chosen operational observation.",
+    "forbidden": []
+  },
+  "monad": {
+    "ko": "모나드",
+    "en": "monad",
+    "first_chapter": "m6-3",
+    "first_href": "chapter-m6-3/index.html",
+    "meaning_ko": "순수 주입과 순차 합성이 세 법칙을 만족하는 계산 구조.",
+    "meaning_en": "A structure for computations in which pure injection and sequential composition satisfy three laws.",
+    "forbidden": []
+  },
+  "bind": {
+    "ko": "바인드",
+    "en": "bind",
+    "first_chapter": "m6-3",
+    "first_href": "chapter-m6-3/index.html",
+    "meaning_ko": "계산 결과에 의존하는 후속 계산과 이어 붙이는 연산.",
+    "meaning_en": "Sequence a computation with a continuation that depends on its result.",
+    "forbidden": []
+  },
+  "Kleisli arrow": {
+    "ko": "Kleisli 사상",
+    "en": "Kleisli arrow",
+    "first_chapter": "m6-3",
+    "first_href": "chapter-m6-3/index.html",
+    "meaning_ko": "입력 값을 받아 효과가 있는 계산을 내는 함수.",
+    "meaning_en": "A function taking an input value and producing an effectful computation.",
+    "forbidden": []
+  },
+  "algebraic effect": {
+    "ko": "대수적 효과",
+    "en": "algebraic effect",
+    "first_chapter": "m6-3",
+    "first_href": "chapter-m6-3/index.html",
+    "meaning_ko": "연산의 시그니처와 방정식으로 기술할 수 있는 효과.",
+    "meaning_en": "An effect described by a signature and equations for its operations.",
+    "forbidden": []
+  },
+  "handler": {
+    "ko": "처리기",
+    "en": "handler",
+    "first_chapter": "m6-3",
+    "first_href": "chapter-m6-3/index.html",
+    "meaning_ko": "요청을 해석하면서 응답에 따른 후속 계산을 다루는 구성 요소.",
+    "meaning_en": "A component that interprets a request and handles the continuation for its response.",
+    "forbidden": []
+  },
+  "Hoare triple": {
+    "ko": "삼중항",
+    "en": "Hoare triple",
+    "first_chapter": "m7-1",
+    "first_href": "chapter-m7-1/index.html",
+    "meaning_ko": "전조건과 후조건 사이에 명령의 실행을 놓은 판단.",
+    "meaning_en": "A judgment placing command execution between a precondition and a postcondition.",
+    "forbidden": []
+  },
+  "partial correctness": {
+    "ko": "부분 정확성",
+    "en": "partial correctness",
+    "first_chapter": "m7-1",
+    "first_href": "chapter-m7-1/index.html",
+    "meaning_ko": "전조건에서 정상 종료하는 모든 실행이 후조건을 만족하는 성질.",
+    "meaning_en": "The property that every normally terminating execution from the precondition satisfies the postcondition.",
+    "forbidden": []
+  },
+  "invariant": {
+    "ko": "불변식",
+    "en": "invariant",
+    "first_chapter": "m7-1",
+    "first_href": "chapter-m7-1/index.html",
+    "meaning_ko": "루프에 진입하고 각 몸체 실행을 마칠 때 유지해야 하는 술어.",
+    "meaning_en": "A predicate that must hold at loop entry and after each execution of the body.",
+    "forbidden": []
+  },
+  "verification condition": {
+    "ko": "검증 조건",
+    "en": "verification condition",
+    "first_chapter": "m7-1",
+    "first_href": "chapter-m7-1/index.html",
+    "meaning_ko": "프로그램 규칙 적용 뒤에 남는 논리적 증명 의무.",
+    "meaning_en": "A logical proof obligation remaining after applying program rules.",
+    "forbidden": []
+  },
+  "variant": {
+    "ko": "변량",
+    "en": "variant",
+    "first_chapter": "m7-1",
+    "first_href": "chapter-m7-1/index.html",
+    "meaning_ko": "반복마다 정초 순서에서 감소하는 값.",
+    "meaning_en": "A value decreasing in a well-founded order at each iteration.",
+    "forbidden": []
+  },
+  "heap": {
+    "ko": "힙",
+    "en": "heap",
+    "first_chapter": "m7-2",
+    "first_href": "chapter-m7-2/index.html",
+    "meaning_ko": "할당 주소의 내용을 저장하는 부분 함수.",
+    "meaning_en": "A partial function storing the contents of allocated addresses.",
+    "forbidden": []
+  },
+  "separating conjunction": {
+    "ko": "분리곱",
+    "en": "separating conjunction",
+    "first_chapter": "m7-2",
+    "first_href": "chapter-m7-2/index.html",
+    "meaning_ko": "전체 힙을 둘로 분리해 각 단언을 해당 조각에 만족시키는 연결사.",
+    "meaning_en": "A connective requiring a disjoint decomposition whose pieces satisfy the two assertions.",
+    "forbidden": [
+      "분리 접속사"
+    ]
+  },
+  "points-to assertion": {
+    "ko": "가리킴 단언",
+    "en": "points-to assertion",
+    "first_chapter": "m7-2",
+    "first_href": "chapter-m7-2/index.html",
+    "meaning_ko": "주어진 주소와 값으로 이루어진 단일 셀을 명시하는 단언.",
+    "meaning_en": "An assertion specifying a single cell at a given address with a given value.",
+    "forbidden": []
+  },
+  "frame rule": {
+    "ko": "프레임 규칙",
+    "en": "frame rule",
+    "first_chapter": "m7-2",
+    "first_href": "chapter-m7-2/index.html",
+    "meaning_ko": "지역 명세에 독립적인 힙 단언을 함께 붙이는 규칙.",
+    "meaning_en": "A rule adjoining an independent heap assertion to a local specification.",
+    "forbidden": []
+  },
+  "separating implication": {
+    "ko": "분리 함의",
+    "en": "separating implication",
+    "first_chapter": "m7-2",
+    "first_href": "chapter-m7-2/index.html",
+    "meaning_ko": "임의의 양립 가능한 자원 확장을 대상으로 한 함의.",
+    "meaning_en": "An implication ranging over arbitrary compatible resource extensions.",
+    "forbidden": []
+  },
+  "concretization": {
+    "ko": "구체화",
+    "en": "concretization",
+    "first_chapter": "m7-3",
+    "first_href": "chapter-m7-3/index.html",
+    "meaning_ko": "추상 원소가 허용하는 모든 구체 상태를 모으는 함수.",
+    "meaning_en": "A function collecting all concrete states an abstract element permits.",
+    "forbidden": []
+  },
+  "Galois connection": {
+    "ko": "Galois 연결",
+    "en": "Galois connection",
+    "first_chapter": "m7-3",
+    "first_href": "chapter-m7-3/index.html",
+    "meaning_ko": "추상화 쪽의 포함과 구체화 쪽의 포함을 동치로 만드는 순서 함수 쌍.",
+    "meaning_en": "A pair of order maps making inclusion after abstraction equivalent to inclusion into concretization.",
+    "forbidden": [
+      "갈루아 대응식"
+    ]
+  },
+  "transfer function": {
+    "ko": "전달 함수",
+    "en": "transfer function",
+    "first_chapter": "m7-3",
+    "first_href": "chapter-m7-3/index.html",
+    "meaning_ko": "연산 또는 전이에서 추상 정보를 계산하는 함수.",
+    "meaning_en": "A function computing abstract information across an operation or transition.",
+    "forbidden": []
+  },
+  "widening": {
+    "ko": "넓히기",
+    "en": "widening",
+    "first_chapter": "m7-3",
+    "first_href": "chapter-m7-3/index.html",
+    "meaning_ko": "반복을 안정화하기 위해 상향 근사를 점프시키는 연산.",
+    "meaning_en": "An operation that jumps to a larger approximation to stabilize iteration.",
+    "forbidden": []
+  },
+  "symbolic execution": {
+    "ko": "기호 실행",
+    "en": "symbolic execution",
+    "first_chapter": "m7-3",
+    "first_href": "chapter-m7-3/index.html",
+    "meaning_ko": "기호 입력에서 프로그램 값을 계산하고 분기 제약을 기록하는 실행 방식.",
+    "meaning_en": "Computing with symbolic inputs while recording branch constraints.",
+    "forbidden": []
+  },
+  "contraction": {
+    "ko": "수축",
+    "en": "contraction",
+    "first_chapter": "m8-1",
+    "first_href": "chapter-m8-1/index.html",
+    "meaning_ko": "두 가정을 하나로 합치면서 같은 가정을 여러 번 사용하게 하는 규칙.",
+    "meaning_en": "Combining two assumption slots into one while permitting repeated use.",
+    "forbidden": []
+  },
+  "linear": {
+    "ko": "선형",
+    "en": "linear",
+    "first_chapter": "m8-1",
+    "first_href": "chapter-m8-1/index.html",
+    "meaning_ko": "문맥의 주어진 자원을 정확히 한 번 소비하는 방식.",
+    "meaning_en": "Consuming each supplied context resource exactly once.",
+    "forbidden": []
+  },
+  "affine": {
+    "ko": "아핀",
+    "en": "affine",
+    "first_chapter": "m8-1",
+    "first_href": "chapter-m8-1/index.html",
+    "meaning_ko": "문맥의 주어진 자원을 많아야 한 번 소비하는 방식.",
+    "meaning_en": "Consuming each supplied context resource at most once.",
+    "forbidden": []
+  },
+  "borrowing": {
+    "ko": "빌림",
+    "en": "borrowing",
+    "first_chapter": "m8-1",
+    "first_href": "chapter-m8-1/index.html",
+    "meaning_ko": "소유를 넘기지 않고 일정 기간 접근을 허용하는 방식.",
+    "meaning_en": "Granting access for a limited time while retaining ownership.",
+    "forbidden": []
+  },
+  "session type": {
+    "ko": "세션 타입",
+    "en": "session type",
+    "first_chapter": "m8-1",
+    "first_href": "chapter-m8-1/index.html",
+    "meaning_ko": "채널 끝점에서 이어질 통신의 방향, 타입, 순서를 나타낸 타입.",
+    "meaning_en": "A type recording direction, message types, and order of communications at an endpoint.",
+    "forbidden": []
+  },
+  "safety": {
+    "ko": "안전성",
+    "en": "safety",
+    "first_chapter": "m8-2",
+    "first_href": "chapter-m8-2/index.html",
+    "meaning_ko": "유한 접두사에서 확인할 수 있는 나쁜 일이 일어나지 않는 성질.",
+    "meaning_en": "No bad event identifiable in a finite prefix occurs.",
+    "forbidden": []
+  },
+  "liveness": {
+    "ko": "활성",
+    "en": "liveness",
+    "first_chapter": "m8-2",
+    "first_href": "chapter-m8-2/index.html",
+    "meaning_ko": "좋은 일이 결국 일어나기를 요구하는 성질.",
+    "meaning_en": "A good event must eventually occur.",
+    "forbidden": []
+  },
+  "sequential consistency": {
+    "ko": "순차 일관성",
+    "en": "sequential consistency",
+    "first_chapter": "m8-2",
+    "first_href": "chapter-m8-2/index.html",
+    "meaning_ko": "각 스레드 내부 순서를 보존하는 전체 메모리 순서로 관찰을 설명하는 모델.",
+    "meaning_en": "A single memory order that preserves each thread’s order explains all observations.",
+    "forbidden": []
+  },
+  "noninterference": {
+    "ko": "비간섭",
+    "en": "noninterference",
+    "first_chapter": "m8-2",
+    "first_href": "chapter-m8-2/index.html",
+    "meaning_ko": "비밀 입력의 변화가 선택한 공개 관찰을 바꾸지 않는 성질.",
+    "meaning_en": "Changes in secret inputs do not change the chosen public observations.",
+    "forbidden": []
+  },
+  "conditioning": {
+    "ko": "조건화",
+    "en": "conditioning",
+    "first_chapter": "m8-2",
+    "first_href": "chapter-m8-2/index.html",
+    "meaning_ko": "관찰 사건에 제한하고 남은 질량을 정규화하는 연산.",
+    "meaning_en": "Restrict to the observed event and normalize the remaining mass.",
+    "forbidden": []
+  },
+  "Kripke world": {
+    "ko": "Kripke 세계",
+    "en": "Kripke world",
+    "first_chapter": "tb-1",
+    "first_href": "chapter-tb-1/index.html",
+    "meaning_ko": "가능한 메모리 상태 쌍과 후속 상태의 확장에 관한 가정.",
+    "meaning_en": "Assumptions about pairs of possible memory states and about extensions to future states.",
+    "forbidden": []
+  },
+  "contextual approximation": {
+    "ko": "문맥 근사",
+    "en": "contextual approximation",
+    "first_chapter": "tb-1",
+    "first_href": "chapter-tb-1/index.html",
+    "meaning_ko": "모든 허용 문맥에서 한 프로그램의 관찰을 다른 프로그램이 포함하는 방향 관계.",
+    "meaning_en": "Directional inclusion of one program’s observations in another’s in every allowed context.",
+    "forbidden": []
+  },
+  "compositionality": {
+    "ko": "합성성",
+    "en": "compositionality",
+    "first_chapter": "tb-2",
+    "first_href": "chapter-tb-2/index.html",
+    "meaning_ko": "전체 의미가 부분의 의미와 그 결합 방식으로 결정되는 성질.",
+    "meaning_en": "The meaning of the whole is determined by the meanings of its parts and how they are combined.",
+    "forbidden": []
+  },
+  "full abstraction": {
+    "ko": "완전 추상성",
+    "en": "full abstraction",
+    "first_chapter": "tb-2",
+    "first_href": "chapter-tb-2/index.html",
+    "meaning_ko": "표시 동치와 선택한 문맥적 관찰 동치가 일치함.",
+    "meaning_en": "Denotational equivalence coincides with the chosen contextual observational equivalence.",
+    "forbidden": []
+  },
+  "forward simulation": {
+    "ko": "전방 시뮬레이션",
+    "en": "forward simulation",
+    "first_chapter": "tb-3",
+    "first_href": "chapter-tb-3/index.html",
+    "meaning_ko": "소스의 한 단계와 대응하는 타깃 경로를 구성하는 관계.",
+    "meaning_en": "A relation constructing a target path corresponding to one source step.",
+    "forbidden": [
+      "전방향 모의"
+    ]
+  },
+  "backward simulation": {
+    "ko": "후방 시뮬레이션",
+    "en": "backward simulation",
+    "first_chapter": "tb-3",
+    "first_href": "chapter-tb-3/index.html",
+    "meaning_ko": "타깃의 한 단계와 대응하는 소스 경로를 구성하는 관계.",
+    "meaning_en": "A relation constructing a source path corresponding to one target step.",
+    "forbidden": []
+  },
+  "stuttering": {
+    "ko": "정체",
+    "en": "stuttering",
+    "first_chapter": "tb-3",
+    "first_href": "chapter-tb-3/index.html",
+    "meaning_ko": "한쪽 실행 단계에 다른 쪽의 빈 경로가 대응함.",
+    "meaning_en": "A step on one side is matched by an empty path on the other.",
+    "forbidden": []
+  },
+  "compiler pass": {
+    "ko": "패스",
+    "en": "compiler pass",
+    "first_chapter": "tb-3",
+    "first_href": "chapter-tb-3/index.html",
+    "meaning_ko": "한 언어의 프로그램을 다음 표현으로 옮기는 컴파일 단계.",
+    "meaning_en": "A compilation stage translating programs from one language to the next representation.",
+    "forbidden": []
+  },
+  "separate compilation": {
+    "ko": "분리 컴파일",
+    "en": "separate compilation",
+    "first_chapter": "tb-3",
+    "first_href": "chapter-tb-3/index.html",
+    "meaning_ko": "모듈을 각각 번역한 뒤 링크하는 방식.",
+    "meaning_en": "Translate modules individually and then link their results.",
+    "forbidden": []
+  },
+  "interaction tree": {
+    "ko": "상호작용 트리",
+    "en": "interaction tree",
+    "first_chapter": "tb-4",
+    "first_href": "chapter-tb-4/index.html",
+    "meaning_ko": "반환·내부 단계·응답별 외부 이벤트로 이루어진 계산 표현.",
+    "meaning_en": "A computation representation with returns, internal steps, and external events with response-indexed continuations.",
+    "forbidden": []
+  },
+  "productivity": {
+    "ko": "생산성",
+    "en": "productivity",
+    "first_chapter": "tb-4",
+    "first_href": "chapter-tb-4/index.html",
+    "meaning_ko": "요청한 유한 개의 관찰 층을 차례로 제공할 수 있는 성질.",
+    "meaning_en": "Ability to provide each requested layer of any finite observation.",
+    "forbidden": []
+  },
+  "prefix": {
+    "ko": "접두사",
+    "en": "prefix",
+    "first_chapter": "tb-4",
+    "first_href": "chapter-tb-4/index.html",
+    "meaning_ko": "정해진 깊이까지만 관찰한 유한 트리.",
+    "meaning_en": "A finite tree observed only to a specified depth.",
+    "forbidden": []
+  },
+  "weak bisimulation": {
+    "ko": "약한 쌍시뮬레이션",
+    "en": "weak bisimulation",
+    "first_chapter": "tb-4",
+    "first_href": "chapter-tb-4/index.html",
+    "meaning_ko": "내부 지연을 추상화한 관찰을 매칭하는 관계.",
+    "meaning_en": "A relation matching observations while abstracting from internal delays.",
+    "forbidden": []
+  },
+  "translation validation": {
+    "ko": "번역 검증",
+    "en": "translation validation",
+    "first_chapter": "tb-5",
+    "first_href": "chapter-tb-5/index.html",
+    "meaning_ko": "변환이 실행된 뒤 각 소스·결과 쌍의 의미 관계를 확인하는 방법.",
+    "meaning_en": "Check the semantic relationship of each source and result pair after a transformation.",
+    "forbidden": [
+      "번역 타당성 검사"
+    ]
+  },
+  "semantic preservation": {
+    "ko": "의미 보존",
+    "en": "semantic preservation",
+    "first_chapter": "tb-5",
+    "first_href": "chapter-tb-5/index.html",
+    "meaning_ko": "컴파일 결과의 관찰이 소스 의미의 요구를 만족하는 성질.",
+    "meaning_en": "The observations of compiled code meet the requirements of the source semantics.",
+    "forbidden": []
+  },
+  "semantic refinement": {
+    "ko": "의미 정제",
+    "en": "semantic refinement",
+    "first_chapter": "tb-5",
+    "first_href": "chapter-tb-5/index.html",
+    "meaning_ko": "타깃 행동이 소스에서 허용된 행동의 범위 안에 있는 관계.",
+    "meaning_en": "Target behaviors stay within the behaviors permitted by the source.",
+    "forbidden": []
+  },
+  "symbolic stack": {
+    "ko": "기호 스택",
+    "en": "symbolic stack",
+    "first_chapter": "tb-5",
+    "first_href": "chapter-tb-5/index.html",
+    "meaning_ko": "구체 값 대신 이후 구체화할 식을 저장하는 피연산자 스택.",
+    "meaning_en": "An operand stack storing expressions to concretize later.",
+    "forbidden": []
+  },
+  "constant folding": {
+    "ko": "상수 접기",
+    "en": "constant folding",
+    "first_chapter": "tb-5",
+    "first_href": "chapter-tb-5/index.html",
+    "meaning_ko": "상수 인수의 연산을 컴파일 시점에 계산한 결과로 치환하는 최적화.",
+    "meaning_en": "Replace an operation on constants with its compile-time result.",
+    "forbidden": []
+  },
+  "correctness specification": {
+    "ko": "정확성 명세",
+    "en": "correctness specification",
+    "first_chapter": "tb-6",
+    "first_href": "chapter-tb-6/index.html",
+    "meaning_ko": "컴파일 전후 실행 결과가 만족해야 할 수학적 관계.",
+    "meaning_en": "A mathematical relationship that execution before and after compilation must satisfy.",
+    "forbidden": []
+  },
+  "continuation code": {
+    "ko": "계속 코드",
+    "en": "continuation code",
+    "first_chapter": "tb-6",
+    "first_href": "chapter-tb-6/index.html",
+    "meaning_ko": "번역한 코드가 끝난 뒤 뒤따라 실행되는 명령 목록.",
+    "meaning_en": "A list of instructions to execute after the compiled segment.",
+    "forbidden": []
+  },
+  "stack preservation": {
+    "ko": "스택 하단 보존",
+    "en": "stack preservation",
+    "first_chapter": "tb-6",
+    "first_href": "chapter-tb-6/index.html",
+    "meaning_ko": "식 평가가 기존 스택을 유지한 채 결과를 꼭대기에 추가하는 성질.",
+    "meaning_en": "Expression evaluation adds its result to the top while retaining the existing stack.",
+    "forbidden": []
+  },
+  "deterministic transition": {
+    "ko": "결정적 전이",
+    "en": "deterministic transition",
+    "first_chapter": "tb-6",
+    "first_href": "chapter-tb-6/index.html",
+    "meaning_ko": "한 상태에 대해 가능한 다음 상태가 둘 이상으로 갈라지지 않는 전이.",
+    "meaning_en": "A transition relation with at most one successor per state.",
+    "forbidden": []
+  },
+  "normalization": {
+    "ko": "정규화",
+    "en": "normalization",
+    "first_chapter": "tb-6",
+    "first_href": "chapter-tb-6/index.html",
+    "meaning_ko": "의미를 보존하며 정한 규칙에 따라 식을 표준화하는 계산.",
+    "meaning_en": "Compute a standard form of an expression by specified meaning-preserving rules.",
+    "forbidden": []
+  }
+}

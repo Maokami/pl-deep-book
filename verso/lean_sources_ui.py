@@ -339,7 +339,7 @@ code span:target {
   }
 }
 
-@media screen and (prefers-color-scheme: dark) {
+@media screen and (forced-colors: none) {
   html[data-textbook-dark] {
     color-scheme: dark;
     --lean-ink: #e6edf3;
