@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 interface BundleTarget {
   entry: string;
   outfile: string;
-  format: 'iife' | 'esm';
+  mode: 'bundle-iife' | 'template-single';
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -19,29 +19,24 @@ const root = dirname(here);
 const checkOnly = process.argv.includes('--check');
 
 const BUNDLES: readonly BundleTarget[] = [
-  { entry: 'ts/reader/reader.ts', outfile: 'verso/static/reader.js', format: 'iife' },
-  { entry: 'ts/reader/study-math.ts', outfile: 'verso/static/study-math.js', format: 'iife' },
-  { entry: 'ts/reader/term-popover.ts', outfile: 'verso/static/term-popover.js', format: 'iife' },
-  { entry: 'ts/reader/study.ts', outfile: 'verso/static/study.js', format: 'iife' },
-  { entry: 'ts/reader/composer.ts', outfile: 'verso/static/composer.js', format: 'iife' },
-  { entry: 'ts/reader/ui-next.ts', outfile: 'verso/static/ui-next.js', format: 'iife' },
-  { entry: 'ts/reader/lean-playground.ts', outfile: 'verso/static/lean-playground.js', format: 'iife' },
-  { entry: 'ts/workbook/workbook-drafts.ts', outfile: 'verso/static/workbook-drafts.mjs', format: 'esm' },
-  { entry: 'ts/workbook/workbook-views.ts', outfile: 'verso/static/workbook-views.mjs', format: 'esm' },
+  { entry: 'ts/reader/reader.ts', outfile: 'verso/static/reader.js', mode: 'bundle-iife' },
+  { entry: 'ts/reader/study-math.ts', outfile: 'verso/static/study-math.js', mode: 'bundle-iife' },
+  { entry: 'ts/reader/term-popover.ts', outfile: 'verso/static/term-popover.js', mode: 'bundle-iife' },
+  { entry: 'ts/reader/study.ts', outfile: 'verso/static/study.js', mode: 'bundle-iife' },
+  { entry: 'ts/reader/composer.ts', outfile: 'verso/static/composer.js', mode: 'bundle-iife' },
+  { entry: 'ts/reader/ui-next.ts', outfile: 'verso/static/ui-next.js', mode: 'bundle-iife' },
+  { entry: 'ts/reader/lean-playground.ts', outfile: 'verso/static/lean-playground.js', mode: 'template-single' },
+  { entry: 'ts/workbook/workbook-drafts.ts', outfile: 'verso/static/workbook-drafts.mjs', mode: 'template-single' },
+  { entry: 'ts/workbook/workbook-views.ts', outfile: 'verso/static/workbook-views.mjs', mode: 'template-single' },
 ];
 
 async function main(): Promise<void> {
   const stale: string[] = [];
   for (const target of BUNDLES) {
-    const args = [
-      join(root, target.entry),
-      `--format=${target.format}`,
-      '--target=es2022',
-      '--charset=utf8',
-    ];
-    if (target.format === 'iife') {
-      args.push('--bundle');
-    }
+    const args =
+      target.mode === 'bundle-iife'
+        ? [join(root, target.entry), '--format=iife', '--bundle', '--target=es2022', '--charset=utf8']
+        : [join(root, target.entry), '--target=es2022', '--charset=utf8', '--log-level=warning'];
     const result = spawnSync('esbuild', args, { cwd: root, encoding: 'utf8' });
     if (result.status !== 0) {
       process.stderr.write(result.stderr || `esbuild failed on ${target.entry}\n`);
@@ -49,7 +44,7 @@ async function main(): Promise<void> {
     }
     let output = result.stdout;
     if (target.entry === 'ts/workbook/workbook-views.ts') {
-      output = output.replace(/from\s+["']\.\/workbook-drafts\.ts["']/g, "from './workbook-drafts.mjs'");
+      output = output.replace(/from\s*(["'])\.\/workbook-drafts\.ts\1/g, 'from "./workbook-drafts.mjs"');
     }
     const dest = join(root, target.outfile);
     if (checkOnly) {

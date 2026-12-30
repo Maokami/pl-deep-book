@@ -1,3 +1,4 @@
+<!-- source-sha256: df0c359dac8ee06ca8729dd22e0eaea63be679ac747228576ba5813db63b40e0 -->
 # First Lesson · Applying a Function Twice
 
 Spend about an hour distinguishing types, relations between representations, and observations in one application expression. Work each example out by hand, then check [Twice.lean](../lean/PLDeep/Labs/Twice.lean).

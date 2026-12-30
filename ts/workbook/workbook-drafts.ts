@@ -1,11 +1,7 @@
-export const DOCUMENT_LIMIT = 512 * 1024;
-export const BOOK_LIMIT = 20 * 1024 * 1024;
-const encoder = new TextEncoder();
-
-export type WorkbookKey = [string, string, string, string, string];
+export type DraftKey = [string, string, string, string, string];
 
 export interface DraftRecord {
-  key: WorkbookKey;
+  key: DraftKey;
   book: string;
   exercise: [string, string, string, string];
   bytes: number;
@@ -14,6 +10,10 @@ export interface DraftRecord {
   generation: string;
   savedAt: number;
 }
+
+export const DOCUMENT_LIMIT = 512 * 1024;
+export const BOOK_LIMIT = 20 * 1024 * 1024;
+const encoder = new TextEncoder();
 
 export class DraftError extends Error {
   readonly code: string;
@@ -25,14 +25,14 @@ export class DraftError extends Error {
 }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
 }
 
 export function openDrafts(): Promise<Drafts> {
-  return new Promise((resolve, reject) => {
+  return new Promise<Drafts>((resolve, reject) => {
     const request = indexedDB.open('textbook-workbook-v1', 1);
     request.onupgradeneeded = () => {
       const drafts = request.result.createObjectStore('drafts');
@@ -57,29 +57,29 @@ export class Drafts {
     this.database = database;
   }
 
-  read(key: WorkbookKey): Promise<DraftRecord | undefined> {
+  read(key: DraftKey): Promise<DraftRecord | undefined> {
     return requestResult<DraftRecord | undefined>(
-      this.database.transaction('drafts').objectStore('drafts').get(key)
+      this.database.transaction('drafts').objectStore('drafts').get(key),
     );
   }
 
   list(book: string): Promise<DraftRecord[]> {
     return requestResult<DraftRecord[]>(
-      this.database.transaction('drafts').objectStore('drafts').index('book').getAll(book)
+      this.database.transaction('drafts').objectStore('drafts').index('book').getAll(book),
     );
   }
 
-  history(key: WorkbookKey): Promise<DraftRecord[]> {
+  history(key: DraftKey): Promise<DraftRecord[]> {
     return requestResult<DraftRecord[]>(
-      this.database.transaction('drafts').objectStore('drafts').index('exercise').getAll(key.slice(0, 4))
+      this.database.transaction('drafts').objectStore('drafts').index('exercise').getAll(key.slice(0, 4)),
     );
   }
 
   async write(
-    key: WorkbookKey,
+    key: DraftKey,
     expectedGeneration: string | null,
     starterHash: string,
-    source: string | null
+    source: string | null,
   ): Promise<DraftRecord> {
     const bytes = source === null ? 0 : encoder.encode(source).byteLength;
     if (bytes > DOCUMENT_LIMIT) throw new DraftError('document-limit');
@@ -88,6 +88,7 @@ export class Drafts {
       transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(transaction.error ?? new DraftError('aborted'));
     });
+    // Handle aborts even if a request fails before the final await below.
     finished.catch(() => {});
     const drafts = transaction.objectStore('drafts');
     const usage = transaction.objectStore('usage');
@@ -110,6 +111,7 @@ export class Drafts {
         generation: crypto.randomUUID(),
         savedAt: Date.now(),
       };
+      // Retain the generation on reset so an older tab cannot restore deleted work.
       drafts.put(record, key);
       usage.put(nextTotal, book);
       await finished;
@@ -118,7 +120,7 @@ export class Drafts {
       try {
         transaction.abort();
       } catch {
-        // Transaction already completed or aborted.
+        /* It has already completed or aborted. */
       }
       throw error;
     }

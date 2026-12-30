@@ -1,3 +1,4 @@
+<!-- source-sha256: 77b0a67ba6f8236dfee9c2774c39f656aea5421fda6381d57a260d841d2e152f -->
 # How to Use This Book and Master Map
 
 *The Mathematics of Reading Programs* connects the foundations of programming languages, compilers, and formal verification across four tightly aligned layers — **abstract syntax, judgment rules, paper proofs, and machine-checked Lean 4 code** — organized into **3 Parts and 9 Modules** (43 core chapters, 43 workbooks with 344 extra problems, and 129+ Lean 4 proofs).

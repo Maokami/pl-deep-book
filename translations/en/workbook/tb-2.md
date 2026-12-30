@@ -1,3 +1,4 @@
+<!-- source-sha256: a4d14b71585bc15c692e488dbb7e8773c1e5c2c10c0cf1e0ddf548a5184fb8b6 -->
 <a id="tb-2-표시-의미론과-효과-심화-추가-연습"></a>
 
 # TB-2 Advanced Denotational Semantics and Effects · Additional Exercises

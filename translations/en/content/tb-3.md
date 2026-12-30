@@ -1,3 +1,4 @@
+<!-- source-sha256: d54fbc3f71686b6ad07d84ba9562d77a8aeebb53f35d80003e88e943f685c104 -->
 <a id="합성적-의미론과-시뮬레이션"></a>
 
 # Compositional Semantics and Simulation

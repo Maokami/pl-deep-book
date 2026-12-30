@@ -1,3 +1,4 @@
+<!-- source-sha256: 29c96f5244edf0a68dda61df7ddf1b10243388df27adb4557d73da58547dd3eb -->
 <a id="표시-의미론과-효과-심화"></a>
 
 # Advanced Denotational Semantics and Effects

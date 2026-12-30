@@ -1,3 +1,4 @@
+<!-- source-sha256: 096324e0a8df86d36780dcf1c66b3338cfc37f9cbaf318b004f315aa5e7ea8fc -->
 <a id="itrees와-상호작용-의미론"></a>
 
 # ITrees and Interaction Semantics

@@ -5,6 +5,8 @@ from urllib.parse import quote
 import re
 import shutil
 
+from lean_playground import LEAN_THEME_BOOTSTRAP
+
 ROOT = Path(__file__).resolve().parents[1]
 LEAN_ROOT = ROOT / "lean"
 REPO = "https://github.com/Maokami/pl-deep-book"
@@ -448,6 +450,7 @@ def _page_shell(
         '<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{page_title}</title>"
+        f"{LEAN_THEME_BOOTSTRAP}"
         f'<link rel="stylesheet" href="{lean_prefix}source.css">'
         f'<link rel="stylesheet" href="{root_prefix}static/lean-playground.css">'
         f"{js_tag}</head>\n"

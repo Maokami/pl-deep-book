@@ -1,3 +1,4 @@
+<!-- source-sha256: 6c639ff37cb7cc8035f56b0cbe8e77a987ef8658098adfc568b0f801c97f52b7 -->
 <a id="고급-논리적-관계"></a>
 
 # Advanced Logical Relations

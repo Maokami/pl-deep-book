@@ -1,7 +1,8 @@
-const DOCUMENT_LIMIT = 512 * 1024;
-const BOOK_LIMIT = 20 * 1024 * 1024;
+"use strict";
+export const DOCUMENT_LIMIT = 512 * 1024;
+export const BOOK_LIMIT = 20 * 1024 * 1024;
 const encoder = new TextEncoder();
-class DraftError extends Error {
+export class DraftError extends Error {
   code;
   constructor(code) {
     super(code);
@@ -14,7 +15,7 @@ function requestResult(request) {
     request.onerror = () => reject(request.error);
   });
 }
-function openDrafts() {
+export function openDrafts() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("textbook-workbook-v1", 1);
     request.onupgradeneeded = () => {
@@ -32,7 +33,7 @@ function openDrafts() {
     };
   });
 }
-class Drafts {
+export class Drafts {
   database;
   constructor(database) {
     this.database = database;
@@ -96,10 +97,3 @@ class Drafts {
     }
   }
 }
-export {
-  BOOK_LIMIT,
-  DOCUMENT_LIMIT,
-  DraftError,
-  Drafts,
-  openDrafts
-};

@@ -257,6 +257,26 @@ class VNextPlatformTests(unittest.TestCase):
             self.assertEqual(len(smoke_groups), 1)
             self.assertEqual(len(smoke_groups[0][1]), 1)
 
+    def test_template_v080_seal_and_translation_sync(self) -> None:
+        import subprocess
+
+        manifest = json.loads((ROOT / ".github/template-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["template_tag"], "v0.8.0")
+        self.assertEqual(manifest["template_commit"], "f5cb8019173f06b8cf9f597f8bc769b8b98e4cad")
+        book = json.loads((ROOT / ".github/book.json").read_text(encoding="utf-8"))
+        self.assertEqual(book["canonical_language"], "ko")
+        self.assertEqual(book["manuscript_format"], "markdown-fragments")
+        subprocess.run(
+            [sys.executable, "-IB", str(ROOT / ".github/check_template_drift.py"), "--strict"],
+            cwd=ROOT,
+            check=True,
+        )
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_translation_sync.py"), "--verify"],
+            cwd=ROOT,
+            check=True,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

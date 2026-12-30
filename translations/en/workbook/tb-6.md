@@ -1,3 +1,4 @@
+<!-- source-sha256: 0389060cb6fda90a311655f227bcd2368db36e8492d29969f689465190d03bbf -->
 <a id="tb-6-연구-프로젝트-작은-검증-컴파일러-추가-연습"></a>
 
 # TB-6 Research Project: A Small Verified Compiler · Additional Exercises

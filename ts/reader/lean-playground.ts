@@ -1,38 +1,12 @@
-// Highlight and scroll to targeted Lean declarations in static lean/*.html pages,
-// and synchronize the 3-mode textbook dark theme preference.
+// Highlight and scroll to targeted Lean declarations in static lean/*.html pages.
 (() => {
-  const root = document.documentElement;
-  const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
-  const forcedMedia = window.matchMedia('(forced-colors: active)');
-
-  function syncTheme(): void {
-    let mode = 'system';
-    try {
-      const raw = localStorage.getItem('pl-reader:theme');
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (parsed === 'light' || parsed === 'dark' || parsed === 'system') mode = parsed;
-      } else {
-        const legacy = localStorage.getItem('pl-deep-book-theme');
-        if (legacy === 'light' || legacy === 'dark') mode = legacy;
-      }
-    } catch {
-      // Fall back to system color preference.
-    }
-    const enabled = !forcedMedia.matches && (mode === 'dark' || (mode === 'system' && darkMedia.matches));
-    root.toggleAttribute('data-textbook-dark', enabled);
-  }
-
-  syncTheme();
-  darkMedia.addEventListener('change', syncTheme);
-  forcedMedia.addEventListener('change', syncTheme);
-  window.addEventListener('storage', syncTheme);
-
-  const code = document.querySelector('main pre code');
+  const code = document.querySelector<HTMLElement>('main pre code');
   if (!code) return;
 
   const badge = document.querySelector<HTMLElement>('.lean-target-badge');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   function highlightTarget(smooth: boolean): void {
     if (!code) return;
@@ -65,7 +39,7 @@
       target.tabIndex = -1;
     }
     if (badge) {
-      badge.textContent = `#${id}`;
+      badge.textContent = '#' + id;
       badge.hidden = false;
     }
     if (typeof target.scrollIntoView === 'function') {
