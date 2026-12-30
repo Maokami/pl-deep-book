@@ -5,7 +5,29 @@ from urllib.parse import quote
 import re
 import shutil
 
-from lean_playground import LEAN_THEME_BOOTSTRAP
+DEEP_LEAN_THEME_BOOTSTRAP = (
+    '<script data-textbook-theme-sync>'
+    '(()=>{const d=document.documentElement,'
+    'mDark=typeof matchMedia==="function"?matchMedia("(prefers-color-scheme: dark)"):null,'
+    'mForced=typeof matchMedia==="function"?matchMedia("(forced-colors: active)"):null;'
+    'function s(){try{'
+    'let m="system";'
+    'const r=localStorage.getItem("textbook-reader:theme")??localStorage.getItem("pl-reader:theme");'
+    'if(r){let p=r;try{p=JSON.parse(r);}catch{}if(p==="light"||p==="dark"||p==="system")m=p;}'
+    'else{const l=localStorage.getItem("pl-deep-book-theme");if(l==="light"||l==="dark")m=l;}'
+    'd.style.colorScheme=(m==="light"||m==="dark")?m:"";'
+    'const f=Boolean(mForced&&mForced.matches),p=Boolean(mDark&&mDark.matches);'
+    'd.toggleAttribute("data-textbook-dark",!f&&(m==="dark"||(m==="system"&&p)));'
+    '}catch{'
+    'const f=Boolean(mForced&&mForced.matches),p=Boolean(mDark&&mDark.matches);'
+    'd.toggleAttribute("data-textbook-dark",!f&&p);'
+    '}}'
+    's();addEventListener("storage",s);'
+    'if(mDark)mDark.addEventListener("change",s);'
+    'if(mForced)mForced.addEventListener("change",s);'
+    '})();'
+    '</script>'
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN_ROOT = ROOT / "lean"
@@ -450,7 +472,7 @@ def _page_shell(
         '<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{page_title}</title>"
-        f"{LEAN_THEME_BOOTSTRAP}"
+        f"{DEEP_LEAN_THEME_BOOTSTRAP}"
         f'<link rel="stylesheet" href="{lean_prefix}source.css">'
         f'<link rel="stylesheet" href="{root_prefix}static/lean-playground.css">'
         f"{js_tag}</head>\n"
