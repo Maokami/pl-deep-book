@@ -22,7 +22,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22'
+          node-version: '24'
+      - run: npm install -g typescript@5.8.3 esbuild@0.25.5
       - run: python3 -IB .github/check_template_drift.py --strict
       - run: python3 scripts/check_translation_sync.py --verify
       - run: node ts/build.ts --check

@@ -45,7 +45,8 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22'
+          node-version: '24'
+      - run: npm install -g typescript@5.8.3 esbuild@0.25.5
       - id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: python3 scripts/pages_lean.py toolchain
