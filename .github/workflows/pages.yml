@@ -3,9 +3,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      reason:
+        description: Optional rebuild reason (e.g. open-notes)
+        type: string
+        default: ''
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: textbook-pages

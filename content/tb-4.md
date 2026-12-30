@@ -1,10 +1,52 @@
 # ITrees와 상호작용 의미론
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*이 장에서.* Part III · TB 심화 연구 트랙 (4/6장). 반환·내부 단계·응답별 외부 요청으로 열린 계산을 표현하는 상호작용 트리(ITree)와 여대수 `step : S → View S`를 다루고, 유한 깊이 관찰 `observe`와 절단 `truncate` 사이의 접두사 일관성(`prefixCoherent`) 및 쌍시뮬레이션을 증명한다.
+
+*선수 지식.* [W02 귀납법의 여러 얼굴](w02.md)의 자연수·트리 귀납과 [M6-3 모나드와 효과 해석](m6-3.md), [TB-2 표시 의미론과 효과 심화](tb-2.md)의 효과·관찰 구분을 바탕으로 한다.
+
+*이어지는 내용.* 열린 시스템의 이벤트 처리기(handler)와 약한 쌍시뮬레이션은 검증 컴파일러와 대화형 시스템 의미론(Vellvm, CompCert 입출력 트레이스)의 표준 기반이 된다.
+:::
+
+**Lean 4** · [`PLDeep.TB4`](../lean/PLDeep/TB4.html) ([`.lean`](../lean/PLDeep/TB4.lean) · 선언 9개 · `sorry` 0) · [연습 답안](../lean/PLDeep/Solutions/TB4.html) · [별책 추가 연습](../workbook/tb-4.md)
+
+:::key-terms
+| 용어 | 기호 | 핵심 의미 | Lean 4 형식화 |
+| --- | --- | --- | --- |
+| 한 겹 여대수 (one-layer coalgebra) | $\mathsf{step} : S \to \mathsf{View}(S)$ | 상태 $s$에서 즉시 노출되는 한 겹(`ret`, `tau`, `read`, `write`)을 생산적으로 산출 | `View`, `echo`, `spin` |
+| 유한 관찰 접두사 (finite prefix) | $\mathsf{observe}\,\mathsf{step}\,n\,s : \mathsf{Prefix}$ | 예산 $n$겹까지만 모든 응답 분기를 펼치고 예산이 소진된 자리는 `.cut`으로 표시 | `Prefix`, `observe`, `echoPrefix` |
+| 접두사 일관성 (prefix coherence) | $m \le n \Rightarrow \mathsf{truncate}_m(\mathsf{observe}_n(s)) = \mathsf{observe}_m(s)$ | 더 깊게 관찰한 뒤 $m$겹으로 잘라도 처음부터 $m$겹 관찰한 트리와 정확히 일치 | `truncate`, `prefixCoherent` |
+| 쌍시뮬레이션 (strong / weak bisimulation) | $R(s,t) \Rightarrow \mathsf{View}(R)(\mathsf{step}(s), \mathsf{step}(t))$ | 강한 동치는 모든 `tau` 층까지 맞추고, 약한 동치는 종료를 보존하며 유한 `tau`만 압축 | `spinDepth` (무한 `tau` 비종료) |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 ## 이 장에서 할 일
 
 입력을 받을 때까지 실행의 다음 상태를 알 수 없는 프로그램은 결과값 함수만으로 설명하기 어렵다. 상호작용 트리(interaction tree, ITree)는 반환, 내부 계산, 외부 요청을 트리의 서로 다른 노드로 표현한다. 입력 이벤트는 가능한 응답마다 다음 트리를 가진다. 이 장에서는 유한 깊이까지 트리를 펼치는 Lean 모델을 만들고, 깊이를 늘렸다가 자를 때 원래 관찰이 복원됨을 확인한다. 10시간 중 2시간은 트리와 생산성, 2시간은 이벤트 처리, 2시간은 동치와 반례, 3시간은 Lean 및 연습, 1시간은 [효과 모델](tb-2.md)과 관찰식을 비교하는 데 쓴다.
 
 ## 원리
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**작은 예로 먼저 보기.** 상태 $0$에서 불리언을 읽어 거짓이면 상태 $1$(`write 0` 후 반환), 참이면 상태 $2$(`write 1` 후 반환)로 가는 `echo`를 보자. 깊이 $1$ 관찰은 `.read .cut .cut`이고, 깊이 $2$ 관찰은 `.read (.write 0 .cut) (.write 1 .cut)`이며, 깊이 $3$에서는 두 `.cut` 자리가 모두 `.ret 0`으로 바뀐다. 깊이 $3$ 트리를 `truncate 2`로 자르면 두 `.ret 0`이 다시 `.cut`으로 바뀌어 깊이 $2$ 관찰과 정확히 일치한다.
+
+:::annotated-formula 유한 관찰과 절단의 접두사 일관성 (`prefixCoherent`)
+$$
+\forall m\,n : \mathbb{N},\; m \le n \;\Longrightarrow\; \forall s : S,\; \underbrace{\mathsf{truncate}\,m\,(\mathsf{observe}\,\mathsf{step}\,n\,s)}_{\text{$n$겹 펼친 뒤 $m$겹으로 절단}} \;=\; \underbrace{\mathsf{observe}\,\mathsf{step}\,m\,s}_{\text{처음부터 $m$겹만 관찰}}
+$$
+1. **귀납 대상과 일반화 (`induction m generalizing n s`)**: 더 작은 예산 $m$에 귀납하면서 큰 예산 $n$과 현재 상태 $s$를 모두 전칭화해야 후속 상태 $t$, $k(\mathsf{false})$, $k(\mathsf{true})$와 줄어든 예산 $n'$에 귀납 가설을 적용할 수 있다.
+2. **불가능한 예산 배제 (`m + 1 ≤ 0`)**: $m = m'+1$일 때 $n = 0$이면 부등식 $m'+1 \le 0$이 모순(`omega`)이므로 반드시 $n = n'+1$과 $m' \le n'$이 확보된다.
+3. **응답별 분기 보존 (`read k`)**: 읽기 노드에서는 환경이 아직 선택되지 않았으므로 `k false`와 `k true` 두 자식 모두에 `ih n' hn`을 적용해 분기 구조 전체를 손실 없이 복원한다.
+:::
+
+:::diagram tb-4-itree-interaction
+순수 반환 `Ret`, 내부 계산 한 걸음 `Tau`, 외부 환경의 응답마다 분기하는 `Vis e k`로 열린 상호작용 계산을 표현하는 ITree 구조와, 유한 `Tau` 압축(`eutt`)에서도 무한 침묵 `spin = Tau spin`이 반환과 구별되는 경계.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 ### 한 겹의 관찰과 계속 계산
 
@@ -36,6 +78,17 @@ $R(s,t)$를 가정하고 깊이 $n$에 대한 귀납을 한다. $n=0$이면 양�
 
 반대 방향에서는 $R(s,t)$ 자체를 모든 $n$에서 두 관찰 결과가 같다는 명제로 정의한다. 깊이 1의 등식을 읽으면 두 쪽이 어느 생성자에 속하는지, 반환이나 쓰기이면 숫자 값이 같은지 확인할 수 있다. 다음 상태를 가진 생성자에서는 임의의 $n$을 잡고 깊이 $n+1$ 등식에서 해당 생성자를 제거한다. 내부 단계와 쓰기에서는 접두사 자식이 하나여서 그 유일한 자식 등식이 나온다. 읽기에서는 거짓과 참 가지의 등식을 각각 꺼낸다. 각 등식은 모든 $n$에 대해 얻을 수 있으므로 해당 후속 쌍이 $R$이다. 따라서 이 관계가 강한 쌍시뮬레이션의 한 겹 보존 조건을 충족한다. 이 유도는 내부 노드를 지운 관찰에는 그대로 적용되지 않는다. 지운 정보만으로 양쪽의 다음 내부 단계가 서로 맞는지 복원할 수 없기 때문이다.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| 비교 축 | 표시 결과·트레이스 함수 (TB-2 닫힌 계산) | 상호작용 트리 / 여대수 접두사 (TB-4 열린 계산) |
+| --- | --- | --- |
+| 외부 입력 처리 | 실행 전에 전체 입력을 인수로 고정하거나 출력 로그만 누적 | `read (Bool → S)`처럼 가능한 모든 외부 응답 분기를 트리에 동시에 보관 |
+| 내부 지연과 발산 | 반환값이 없는 무한 루프는 $\bot$ 하나로 뭉개지기 쉬움 | `tau` 층을 한 겹씩 생산적으로 노출해 유한 지연과 무한 `spin`을 구조적으로 구분 |
+| 효과 해석 시점 | 의미 함수 정의 시점에 구체 모나드(상태·예외·로그)가 고정됨 | 구문과 모나드 사이에서 미해석 이벤트를 유지한 채 나중에 처리기(handler)를 교체·합성 |
+| 동치 비교 방식 | 최종 `(로그, 결과)` 쌍의 등식 비교 | 모든 깊이 접두사 일치(강한 쌍시뮬레이션) 또는 유한 `tau`를 압축한 약한 쌍시뮬레이션 |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 ## 작은 손계산과 유도
 
 다음과 같은 메아리 프로그램을 보자. 상태 0에서 읽기를 요청한다. 거짓이면 상태 1, 참이면 상태 2다. 상태 1은 표식 0을 쓰고 상태 3, 상태 2는 표식 1을 쓰고 상태 3으로 간다. 상태 3은 0을 반환한다. 깊이 0의 관찰은 `cut`이다. 깊이 1에서는 읽기 아래 두 가지가 `cut`이다. 깊이 2에서는 두 가지에 각각 쓰기 0과 쓰기 1이 붙고 그 자식은 `cut`이다. 깊이 3에서는 두 쓰기 뒤의 자식이 모두 `ret 0`이 된다. 환경이 참으로 응답한 한 실행의 공개 트레이스는 참 응답을 수반한 읽기와 표식 1 쓰기다. 접두사는 아직 환경을 고르지 않고 두 실행 가지 모두를 보존한다.
@@ -64,7 +117,25 @@ $\mathsf{Tau}$를 지우는 작은 함수가 다음 겹을 보기 전에 모든 
 
 또 다른 반례는 한 트리가 읽기 뒤 거짓이면 0을 쓰고 참이면 1을 쓰는 경우와, 다른 트리가 순서를 뒤집은 경우다. 두 트리에서 가능한 쓰기 값의 집합은 $\{0,1\}$로 같고, 읽기 요청의 타입도 같다. 그러나 응답에 따른 대응은 다르다. 거짓을 주는 환경 하나만 택해도 출력 0과 1이 갈라진다. 읽기의 지속 계산을 집합으로 바꾸어 응답 이름을 잊으면 이런 차이를 놓친다. 두 분기에서 각각 비교한다는 쌍시뮬레이션 전제가 그 차이를 보존한다.
 
+<!-- vnext-upgrade:scope-start -->
+
+| 제거한 전제 | 증명에서 깨지는 지점 | 구체적 반례 |
+| --- | --- | --- |
+| 예산 소진 표식 **`.cut`을 `.ret 0`과 통합** | 정상 종료 증거와 관찰 예산 소진을 구분하지 못해 `prefixCoherent` 붕괴 | 깊이 $0$에서 `spin`이 `.ret 0`으로 읽혀 무한 루프가 즉시 종료 트리와 같아짐 |
+| 읽기 분기를 함수 $k : \mathsf{Bool} \to S$ 대신 **후속 상태 집합**으로 축약 | 어느 입력 응답이 어느 출력을 유발했는지 응답 라벨 대응 손실 | 거짓에 $0$·참에 $1$을 쓰는 트리와 거짓에 $1$·참에 $0$을 쓰는 트리가 같은 집합 $\{0,1\}$로 혼동됨 |
+| 예산 소비 없이 **연속 `tau`를 끝까지 건너뛰는** 재귀 관찰기 정의 | `step`의 생산성만으로는 다음 외부 이벤트 도달을 보장할 수 없어 종료 실패 | `spin`에 적용하는 순간 무한 `tau` 사슬에서 빠져나오지 못하고 발산 |
+
+<!-- vnext-upgrade:scope-end -->
+
 ## Lean 검증
+
+<!-- vnext-upgrade:lean-start -->
+
+**증명 전략.** 유한 접두사 정리 `prefixCoherent`에서 가장 흔한 실수는 큰 깊이 `n`에 귀납하거나 상태 `s`를 고정하는 것이다. 관찰을 자르는 기준은 작은 깊이 `m`이고, 한 겹 내려갈 때마다 `n`은 `n'`으로 줄고 상태 `s`는 `t`, `k false`, `k true`로 바뀌므로 반드시 `induction m generalizing n s`로 시작한다. 이어 `n`을 `zero`와 `succ n`으로 나누면 불가능한 `m + 1 ≤ 0` 가지는 `omega`로 즉시 닫히고, `succ n` 가지는 `cases hs : step s`로 네 관찰 생성자를 분해한 뒤 `ih`를 각 자식에 일괄 대입해 끝난다.
+
+**검증된 선언 (`PLDeep.TB4`)** · [`View`](../lean/PLDeep/TB4.lean#View) · [`Prefix`](../lean/PLDeep/TB4.lean#Prefix) · [`observe`](../lean/PLDeep/TB4.lean#observe) · [`truncate`](../lean/PLDeep/TB4.lean#truncate) · [`prefixCoherent`](../lean/PLDeep/TB4.lean#prefixCoherent) · [`echo`](../lean/PLDeep/TB4.lean#echo) · [`echoPrefix`](../lean/PLDeep/TB4.lean#echoPrefix) · [`spin`](../lean/PLDeep/TB4.lean#spin) · [`spinDepth`](../lean/PLDeep/TB4.lean#spinDepth)
+
+<!-- vnext-upgrade:lean-end -->
 
 [장 모듈](../lean/PLDeep/TB4.lean)의 `View S`는 다음 상태를 지정하는 한 겹이고 `Prefix`는 모든 분기를 담는 유한 트리다. 아래 함수의 재귀 호출은 상태가 변해도 모두 자연수 깊이 `n`에서 일어나므로 종료 증명을 위한 구조가 분명하다.
 
@@ -87,6 +158,28 @@ theorem echoPrefix :
 ```
 
 ## 연습
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise 칠판 증명 과제 · 응답 분기가 있는 읽기 노드의 접두사 절단 일관성 증명
+여대수 $\mathsf{step} : S \to \mathsf{View}(S)$에서 $\mathsf{step}(s) = \mathsf{read}(k)$일 때, 귀납 가설 $\forall n'\,s',\; m' \le n' \to \mathsf{truncate}\,m'\,(\mathsf{observe}\,\mathsf{step}\,n'\,s') = \mathsf{observe}\,\mathsf{step}\,m'\,s'$를 사용하여 $m'+1 \le n'+1$에서 $\mathsf{truncate}\,(m'+1)\,(\mathsf{observe}\,\mathsf{step}\,(n'+1)\,s) = \mathsf{observe}\,\mathsf{step}\,(m'+1)\,s$를 빈 종이에 유도하라.
+
+<details><summary>힌트</summary>
+
+좌변 안쪽의 `observe step (n'+1) s`를 먼저 한 겹 펼쳐 `.read` 노드를 드러낸 뒤, `truncate (m'+1)`이 두 자식 트리에 어떻게 분배되는지 적고 $s'$ 자리에 무엇을 두 번 대입하는지 명시하라.
+
+</details>
+
+<details><summary>증명 개요</summary>
+
+1. $m'+1 \le n'+1$에서 $m' \le n'$을 얻는다.
+2. $\mathsf{step}(s)=\mathsf{read}(k)$이므로 $\mathsf{observe}\,\mathsf{step}\,(n'+1)\,s = \mathsf{Prefix.read}(\mathsf{observe}\,\mathsf{step}\,n'\,(k\,\mathsf{false}))\,(\mathsf{observe}\,\mathsf{step}\,n'\,(k\,\mathsf{true}))$이다.
+3. 바깥의 `truncate (m'+1)`을 정의대로 밀어 넣으면 두 자식에 각각 `truncate m'`이 걸리고, 전칭 양화된 귀납 가설을 $s' := k(\mathsf{false})$와 $s' := k(\mathsf{true})$에 각각 적용해 우변 $\mathsf{observe}\,\mathsf{step}\,(m'+1)\,s$와 일치시킨다 (`prefixCoherent`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. `echo`의 깊이 1 접두사를 그려라.
 

@@ -18,7 +18,7 @@
     },
     ".github/CODEOWNERS": {
       "mode": "100644",
-      "sha256": "b9f5c868cfe60e073c9a576618bcb9fa01fd9ba5ec00199b35193d846dc656b8"
+      "sha256": "b1b4ed131451dded4b9205fed0a81249eb834fba833f7a46d7a1453df8779404"
     },
     ".github/ISSUE_TEMPLATE/correction.md": {
       "mode": "100644",
@@ -50,7 +50,7 @@
     },
     "verso/lean_sources_ui.py": {
       "mode": "100644",
-      "sha256": "3e7ed4f3a65058cf82d08da46a2fc17410f5bc3896433772580c04ed7cc7de8f"
+      "sha256": "552759944217d05820663af0b414f6254292f26c83a9f99aa7c8762b90acffb1"
     },
     "verso/polish.py": {
       "mode": "100644",
@@ -58,35 +58,35 @@
     },
     "verso/static/lean-playground.css": {
       "mode": "100644",
-      "sha256": "b656175801f035fc2b077ef8847e19eace04731d7646b1e5565ac45a56978b58"
+      "sha256": "0cb37db558b8e8498e31498c55d4a585d6e93fbab6c444ef20e362eb46816f35"
     },
     "verso/static/lean-playground.js": {
       "mode": "100644",
-      "sha256": "2ed13713a51f2c561f018f82f30360645011f74d89d7c4878fcdf131d4718275"
+      "sha256": "f6e96af0acfec6f3543a1d9291f5b8f5ff188b8ce5cc5f25c26a973b5913924c"
     },
     "verso/static/textbook-ui.css": {
       "mode": "100644",
-      "sha256": "fa5285eba6846954b446e820e6154d9a650eeba60ed41c8d9d394de88ecebbb9"
+      "sha256": "86da43029e271837fa3d050736efde72096f6104edd94cdd1b6999a1173b1bb5"
     },
     "verso/static/workbook-drafts.mjs": {
       "mode": "100644",
-      "sha256": "adb3d063d1d7266f841c6445f04329a582222def0c985046fc12edc0e3153ccb"
+      "sha256": "c6b3fe55f167bee2f8010a482dc5faa9856a8e06f9f535e52f0d7158d0dc2265"
     },
     "verso/static/workbook-views.css": {
       "mode": "100644",
-      "sha256": "9788db2f79c207ff156e1f2b94e2dc7c2de19dafb016a4deb7ac80ec38accc6d"
+      "sha256": "673d683cd281f003a59b0656e6aff53ee498cd809e2d79e5eef56d45c9f5a354"
     },
     "verso/static/workbook-views.mjs": {
       "mode": "100644",
-      "sha256": "2436fba5517745903b9b5a62d8163995737197a56d0fee665d0fc136b63f836c"
+      "sha256": "d4c2cfd8d05653de7fe26c88f03bc28c002b1494b139ffdc4dace7ba3bdf3aff"
     },
     "verso/static/workbook.html": {
       "mode": "100644",
-      "sha256": "553f4a28dcb00b32de119dbd91d5b990bf05ad985fc01fbf28cd611eac34ba36"
+      "sha256": "1f4a3c609a41d1d68b46e0919f1813edb76c91fb63867b89ae8a47e773d6a486"
     }
   },
   "profile": "verso-translated",
   "schema_version": 1,
   "template_commit": "a90087ffdfa2375e25ff3aa7a066a992118b541b",
-  "template_tag": "v0.7.1-11-ga90087f"
+  "template_tag": "v0.8.0-vnext"
 }

@@ -1,0 +1,41 @@
+name: Continuous PR revision check
+on:
+  workflow_run:
+    workflows: [PR activity]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  inspect:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.path == '.github/workflows/pr-activity.yml' &&
+       github.event.workflow_run.event == 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - id: pr
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/pr_event.py
+      - name: Verify same-repository PR translation & template invariants
+        if: steps.pr.outputs.valid == 'true' && steps.pr.outputs.same_repo == 'true'
+        env:
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        run: |
+          git fetch --no-tags --depth 1 origin "$HEAD_SHA"
+          git checkout --detach "$HEAD_SHA"
+          python3 -IB .github/check_template_drift.py --strict
+          python3 scripts/check_translation_sync.py --verify

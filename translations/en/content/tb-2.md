@@ -2,6 +2,29 @@
 
 # Advanced Denotational Semantics and Effects
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*In this chapter.* Part III · Advanced Research Track TB (Chapter 2/6). Design the trace-preserving observation space $O = \mathsf{List}\,\mathsf{Nat} \times \mathsf{Option}\,\mathsf{Nat}$ (`Observation`) that retains output emitted prior to failure, prove two-way computational adequacy (`sound`, `complete`, `adequate`) and sequencing compositionality (`Seq`, `bindObs`, `compositional`), and analyze full abstraction and streaming divergence.
+
+*Prerequisites.* Domain and fixed-point semantics from [M6-2](m6-2.md) together with monadic effect composition from [M6-3](m6-3.md).
+
+*Next.* [TB-3 Compositional Semantics and Simulation](tb-3.md) develops small-step forward/backward simulation with anti-stuttering rank measures for compiler correctness.
+:::
+
+**Lean 4** · [`PLDeep.TB2`](../lean/PLDeep/TB2.html) ([`.lean`](../lean/PLDeep/TB2.lean) · 10 declarations · zero `sorry`) · [Solutions](../lean/PLDeep/Solutions/TB2.html) · [Workbook](../workbook/tb-2.md)
+
+:::key-terms
+| Term | Symbol | Core Meaning | Lean 4 Formalization |
+| --- | --- | --- | --- |
+| Trace-preserving observation | $O = \mathsf{List}\,\mathsf{Nat} \times \mathsf{Option}\,\mathsf{Nat}$ | Places the trace product outside `Option` so output emitted before `fail` (`none`) survives | `Prog`, `Observation`, `denote` |
+| Compositionality | $D(\mathrm{Seq}\,p\,k) = \mathrm{bindObs}(D(p),\; n \mapsto D(k(n)))$ | Determines the denotation of a sequence purely from the denotations of its parts via `bindObs` | `Seq`, `bindObs`, `compositional` |
+| Computational adequacy | $\mathrm{Eval}\,p\,o \;\Longleftrightarrow\; \mathrm{denote}\,p = o$ | Joins operational soundness (`⇒`) and denotational completeness (`⇐`) at observable outcomes | `Eval`, `sound`, `complete`, `adequate` |
+| Full abstraction | $D(p) = D(q) \;\Longleftrightarrow\; \forall C,\; C[p] \simeq_{\mathrm{obs}} C[q]$ | Requires denotational equality to match contextual equivalence in both directions without extra internal distinctions | Observation boundary after handlers |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 <a id="이-장에서-할-일"></a>
 
 ## What You Will Do in This Chapter
@@ -11,6 +34,25 @@ Comparing denotational semantics starts with choosing observations. A model that
 <a id="원리"></a>
 
 ## Principles
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**Worked warm-up example.** Sequence $p = \mathsf{emit}(4, \mathsf{ret}(7))$ with $k(n) = \mathsf{emit}(n, \mathsf{fail})$. Since $D(p) = ([4], \mathrm{some}\,7)$ and $D(k(7)) = ([7], \mathrm{none})$, `bindObs` concatenates the two traces and propagates failure to yield $([4, 7], \mathrm{none})$. Evaluating syntactic `Seq p k` $= \mathsf{emit}(4, \mathsf{emit}(7, \mathsf{fail}))$ under `Eval` produces the exact same pair $([4, 7], \mathrm{none})$, preserving both markers emitted before the exception.
+
+:::annotated-formula Sequencing Compositionality and Operational–Denotational Adequacy (`compositional`, `adequate`)
+$$
+\underbrace{D(\mathrm{Seq}\,p\,k) = \mathrm{bindObs}(D(p),\; n \mapsto D(k(n)))}_{\text{(1) Compositionality (\texttt{compositional})}} \qquad \mathrm{bindObs}((t,r), f) = \begin{cases} (t, \mathrm{none}) & (r = \mathrm{none}) \\ (t \mathbin{++} u, r') & (r = \mathrm{some}\,n,\; f(n)=(u,r')) \end{cases} \qquad \underbrace{\mathrm{Eval}\,p\,o \;\Longleftrightarrow\; D(p) = o}_{\text{(2) Adequacy (\texttt{adequate})}}
+$$
+1. **Effect layering choice**: In `List Nat × Option A`, a failed prefix `(t, none)` bypasses continuation $f$ while retaining trace $t$, and in the `emit` branch list associativity $(a :: t) \mathbin{++} u = a :: (t \mathbin{++} u)$ closes compositionality ①.
+2. **Two-way adequacy (②)**: `sound` (`Eval p o → D(p) = o`) inducts on the operational derivation, while `complete` (`Eval p (D(p))`) inducts on program syntax `p` and transports along `D(p) = o` (`h ▸ complete p`).
+3. **Bridge to contextual equivalence**: Given $D(p) = D(q)$, compositionality ① yields $D(C[p]) = D(C[q])$ for every context $C$, and adequacy ② converts that denotational equality into $\mathrm{Eval}\,C[p]\,o \leftrightarrow \mathrm{Eval}\,C[q]\,o$.
+:::
+
+:::diagram tb-2-denotational-adequacy
+Computational adequacy bridge linking operational evaluation `Eval p o` and compositional denotation `denote p = o` via `sound` and `complete` over trace-preserving observations $O = \mathsf{List}\,\mathsf{Nat} \times \mathsf{Option}\,\mathsf{Nat}$, yielding contextual equivalence together with `compositional`.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 In an effectful denotational semantics, term $e$ in context $\Gamma$ takes environment $\rho$ and returns effectful computation $M A$. What goes into $M$ depends on what the language exposes outside the program. If the order of logged events matters, use an ordered list. If logs are treated as observations outside the model, the internal semantics may erase them. This chapter observes natural-number results, whether an exception occurred, and the sequence of natural-number markers emitted externally. First define how sequencing propagates these observations, then compare with the operational rules.
 
@@ -45,6 +87,17 @@ Restrict contexts with one program hole to three cases: the empty context $[\ ]$
 For the empty context the initial assumption is the conclusion. For an output context the inner induction hypothesis equates the tail denotations. Decompose them into logs and results. Prepending the shared event $a$ gives equal first components and leaves the equal result components intact. For a sequential context rewrite both sides to observation binds by compositionality. Their first inputs are equal by induction, and the continuation function $n\mapsto D(k(n))$ is shared from the start. Therefore the binds coincide. Finally, given $C[p]\Downarrow o$, soundness yields $D(C[p])=o$. Use the contextual equality to turn it into $D(C[q])=o$ and completeness to obtain $C[q]\Downarrow o$. Swap the programs to obtain the reverse direction.
 
 For these restricted contexts, the empty context already tests the entire denotation. Under the assumption that all contexts yield equal observations, choose $C=[\ ]$. $p\Downarrow D(p)$ is the derivation obtained in the completeness proof, so the same observation occurs for $q$. Soundness gives $D(q)=D(p)$. Thus observational equivalence over all the specified contexts coincides with denotational equality in this fragment. If an extended language has hidden results or open contexts, first reconsider whether the empty context still observes every semantic component.
+
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| Axis | Trace-Preserving `List Nat × Option A` (`TB2`) | Rollback `Option (List Nat × A)` / Hidden-Component Models |
+| --- | --- | --- |
+| Output emitted before `fail` | Preserved inside `(trace, none)`, matching external I/O observations | Collapsed to `none`, erasing every event emitted prior to failure |
+| Basis for monad laws | Empty-list identity `[]` plus associativity of list append `++` | `Option` short-circuiting plus list append (discarding traces on `none`) |
+| Handler / system semantics | Models irreversible external output streams and audit logs | Models buffered transactional output rolled back on abort |
+| Full-abstraction failure mode | Too fine if an outer handler silently discards logs from all observers | Compositionality itself fails if context-readable state is erased from $D$ |
+
+<!-- vnext-upgrade:principles-bottom-end -->
 
 <a id="작은-손계산과-유도"></a>
 
@@ -82,9 +135,27 @@ Suppose computations $p,q$ both return 0 without logging. $p$ sets one state cel
 
 Treating all internally tracked state and logs as external can also make observation equivalence too strict. Suppose a handler discards every output event without emitting it, and the language permits no later request to retrieve the log. One computation discards 4 once then returns 7. The other returns 7 immediately. Their traces differ before handling, but their observations after handling agree. To revisit full abstraction in this setting, start from the observation boundary after handling.
 
+<!-- vnext-upgrade:scope-start -->
+
+| Dropped Premise | Where the Proof Breaks | Concrete Counterexample |
+| --- | --- | --- |
+| Alter `bindObs` to invoke $k(0)$ on a default value when the first program fails | Breaks `compositional` because `Seq .fail k` reduces syntactically to `.fail` | For $p = \mathsf{fail}$ and $k(0) = \mathsf{emit}(99, \mathsf{ret}\,0)$, syntax denotes `([], none)` while altered bind yields `([99], some 0)` |
+| Erase final state from $D(p)$ in a stateful language while keeping general `Seq` | A continuation reading the mutated cell distinguishes programs with equal return values | Setting a cell to `1` then returning `0` vs just returning `0` diverge once piped into `read` |
+| Add recursion using flat `(List Nat × Option A) ∪ {⊥}` under streaming observers | Collapses every nonterminating run to `⊥` regardless of emitted trace prefixes | A loop emitting markers forever becomes indistinguishable from a silent infinite loop without prefix domains or `ITrees` (TB-4) |
+
+<!-- vnext-upgrade:scope-end -->
+
 <a id="lean-검증"></a>
 
 ## Lean Verification
+
+<!-- vnext-upgrade:lean-start -->
+
+**Proof strategy.** For the completeness half of `adequate` (`denote p = o → Eval p o`), avoid inducting with an arbitrary `o` directly; instead prove the canonical lemma `complete (p : Prog) : Eval p (denote p)` by structural induction on `p`, destructing `cases eq : denote p` into `(trace, result)` in the `emit` case so `Eval.emit` applies cleanly, then transport along `h : denote p = o` via `h ▸ complete p`. For `compositional`, induct on `p`; in the `emit a p` branch, rewrite by `ih` and split `denote p` into `(trace, none)` and `(trace, some n)`, after which both branches reduce definitionally by `rfl`.
+
+**Verified declarations (`PLDeep.TB2`)** · [`Prog`](../lean/PLDeep/TB2.lean#Prog) · [`Observation`](../lean/PLDeep/TB2.lean#Observation) · [`denote`](../lean/PLDeep/TB2.lean#denote) · [`Eval`](../lean/PLDeep/TB2.lean#Eval) · [`sound`](../lean/PLDeep/TB2.lean#sound) · [`complete`](../lean/PLDeep/TB2.lean#complete) · [`adequate`](../lean/PLDeep/TB2.lean#adequate) · [`Seq`](../lean/PLDeep/TB2.lean#Seq) · [`bindObs`](../lean/PLDeep/TB2.lean#bindObs) · [`compositional`](../lean/PLDeep/TB2.lean#compositional)
+
+<!-- vnext-upgrade:lean-end -->
 
 In the [chapter module](../lean/PLDeep/TB2.lean), `Observation` pairs the log with a normal value or failure. `sound` inducts on the constructors of a proof of `Eval`. `complete` inducts on program structure to derive a judgment whose observation is the computed result. Decompose the tail `denote p` into a pair because the output rule takes the log and result as separate inputs.
 
@@ -112,6 +183,28 @@ theorem compositional (p : Prog) (k : Nat → Prog) :
 <a id="연습"></a>
 
 ## Exercises
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise Board Proof Exercise · Denotational Completeness (`complete`) and Sequencing Compositionality (`compositional`)
+Over `Prog` (`ret n`, `emit a p`, `fail`), prove by structural induction on $p$ that (1) `Eval p (denote p)` holds—and hence `Eval p o ↔ denote p = o` assuming `sound`—and (2) `denote (Seq p k) = bindObs (denote p) (fun n => denote (k n))` for all $p$ and $k$.
+
+<details><summary>Hint</summary>
+
+In (1) at `emit a p`, destruct `denote p` into `(trace, result)` so `Eval.emit` applies; in (2) at `emit a p`, apply the induction hypothesis and split `result` into `none` vs `some n` to check how leading `a :: _` commutes past `bindObs`.
+
+</details>
+
+<details><summary>Proof outline</summary>
+
+1. (`complete`) Induct on `p`. Base cases `ret n` and `fail` reduce directly to `Eval.ret` and `Eval.fail`. For `emit a p`, split `denote p = (trace, result)`, rewrite `ih` to `Eval p (trace, result)`, and apply `Eval.emit` to obtain `Eval (.emit a p) (a :: trace, result)`; rewriting along `denote p = o` yields `adequate`.
+2. (`compositional` bases) At `ret n`, `bindObs ([], some n) _` prepends `[]` and reconstructs `denote (k n)`. At `fail`, both sides reduce to `([], none)`.
+3. (`compositional` step) At `emit a p'`, rewrite `denote (Seq p' k)` by `ih` and split `denote p'`: for `(tr, none)` both sides evaluate to `(a :: tr, none)`, and for `(tr, some n)` with `denote (k n) = (u, r)` both sides reduce to `(a :: tr ++ u, r)`.
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. Compute $D(\mathsf{emit}(4,\mathsf{emit}(4,\mathsf{fail})))$.
 

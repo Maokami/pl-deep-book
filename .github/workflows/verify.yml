@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   verify:
@@ -20,10 +21,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install -g typescript@5.8.3 esbuild@0.25.5
+      - run: python3 -IB .github/check_template_drift.py --strict
+      - run: python3 scripts/check_translation_sync.py --verify
+      - run: node ts/build.ts --check
       - run: python3 scripts/pages_lean.py toolchain
       - run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: python3 scripts/pages_lean.py materialize
-      - run: python3 -IB .github/check_template_drift.py --strict
       - run: bash scripts/check-lean.sh
       - name: Check the published Lean project
         env:
@@ -33,11 +40,19 @@ jobs:
               jq -e 'any(.[]; .folder == "PLDeep")' >/dev/null; then
             printf 'LEAN_PLAYGROUND_URL=%s\n' "$HOSTED_EDITOR" >> "$GITHUB_ENV"
           fi
+      - name: Refresh public reader notes for Pages build
+        if: inputs.upload_pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/sync_open_notes.py --include-resolved --allow-api-failure
       - run: python3 verso/build_site.py
         env:
           LEAN_PLAYGROUND_PROJECT: PLDeep
+          READER_INTAKE_ENDPOINT: ${{ vars.READER_INTAKE_ENDPOINT }}
+          READER_INTAKE_SITEKEY: ${{ vars.READER_INTAKE_SITEKEY }}
       - run: python3 scripts/check-publication.py
       - run: python3 verso/check_licenses.py
+      - run: python3 -m unittest discover -s tests
       - if: inputs.upload_pages
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:

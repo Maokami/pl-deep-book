@@ -9,6 +9,8 @@ def main := manualMain (%doc DeepBookEn) (config := {
   extraHead := #[
     {{<link rel="stylesheet" href="static/reader.css"/>}},
     {{<link rel="stylesheet" href="static/textbook-ui.css"/>}},
-    {{<link rel="stylesheet" href="static/deep-reader.css"/>}},
-    {{<script defer="defer" src="static/deep-reader.js"></script>}}]
+    {{<link rel="stylesheet" href="static/composer.css"/>}},
+    {{<script defer="defer" src="static/reader.js"></script>}},
+    {{<script defer="defer" src="static/study-math.js"></script>}},
+    {{<script defer="defer" src="static/ui-next.js"></script>}}]
 })

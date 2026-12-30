@@ -1,0 +1,43 @@
+name: Continuous reader feedback
+on:
+  issues:
+    types: [opened, edited, labeled, reopened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Optional feedback Issue number to triage
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: reader-feedback-${{ github.event.issue.number || inputs.issue_number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.issue.labels.*.name, 'textbook feedback')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Snapshot public reader feedback Issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/reader-feedback-intake
+          python3 scripts/sync_open_notes.py --include-resolved \
+            --output /tmp/reader-feedback-intake/reader-feedback-intake.json --allow-api-failure
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: reader-feedback-intake
+          path: /tmp/reader-feedback-intake/reader-feedback-intake.json
+          retention-days: 7

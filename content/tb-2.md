@@ -1,10 +1,52 @@
 # 표시 의미론과 효과 심화
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*이 장에서.* Part III · 심화 연구 트랙 TB (2/6장). 예외 실패 직전까지의 외부 출력 로그를 보존하는 관찰 영역 $O = \mathsf{List}\,\mathsf{Nat} \times \mathsf{Option}\,\mathsf{Nat}$(`Observation`)을 정의하고, 표시 의미(`denote`)와 큰걸음 연산 의미(`Eval`)의 양방향 적합성(`sound`, `complete`, `adequate`) 및 순차 합성의 합성성(`Seq`, `bindObs`, `compositional`)을 증명하며 완전 추상성과 재귀 스트리밍 관찰의 경계를 세운다.
+
+*선수 지식.* [M6-2 영역 이론과 고정점 의미론](m6-2.md)의 순서·고정점 해석과 [M6-3 모나드와 효과 의미론](m6-3.md)의 모나드 바인드 결합을 사용한다.
+
+*이어지는 내용.* [TB-3 합성적 의미론과 시뮬레이션](tb-3.md)에서 작은걸음 전이계의 전방·후방 시뮬레이션과 정체(stuttering) 방지 척도로 컴파일러 번역 검증의 핵심 기법을 전개한다.
+:::
+
+**Lean 4** · [`PLDeep.TB2`](../lean/PLDeep/TB2.html) ([`.lean`](../lean/PLDeep/TB2.lean) · 선언 10개 · `sorry` 0) · [연습 답안](../lean/PLDeep/Solutions/TB2.html) · [별책 추가 연습](../workbook/tb-2.md)
+
+:::key-terms
+| 용어 | 기호 | 핵심 의미 | Lean 4 형식화 |
+| --- | --- | --- | --- |
+| 로그 보존 효과 관찰 (`Observation`) | $O = \mathsf{List}\,\mathsf{Nat} \times \mathsf{Option}\,\mathsf{Nat}$ | 곱을 바깥에 두어 예외 실패(`none`)가 발생해도 그 이전까지 출력된 사건 열(`List Nat`)을 유지 | `Prog`, `Observation`, `denote` |
+| 합성성 (compositionality) | $D(\mathrm{Seq}\,p\,k) = \mathrm{bindObs}(D(p),\; n \mapsto D(k(n)))$ | 순차 합성 전체의 의미가 앞 계산의 관찰과 반환값별 후속 관찰 함수만으로 완결 결정됨 | `Seq`, `bindObs`, `compositional` |
+| 계산적 적합성 (adequacy) | $\mathrm{Eval}\,p\,o \;\Longleftrightarrow\; \mathrm{denote}\,p = o$ | 연산 유도 건전성(`⇒`)과 표시 결과의 실행 완전성(`⇐`)을 합쳐 닫힌 관찰의 일치를 보장 | `Eval`, `sound`, `complete`, `adequate` |
+| 완전 추상성 (full abstraction) | $D(p) = D(q) \;\Longleftrightarrow\; \forall C,\; C[p] \simeq_{\mathrm{obs}} C[q]$ | 표시 동치가 문맥 관찰 동치에 대해 건전할 뿐 아니라 문맥이 볼 수 없는 과잉 구별도 남기지 않음 | 은닉 상태·처리기 관찰 경계 |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 ## 이 장에서 할 일
 
 표시 의미론을 비교하려면 먼저 관찰을 정해야 한다. 정상값과 예외만 구분하는 모델에선 예외 직전의 출력을 잃어버릴 수 있다. 출력과 종료 결과를 함께 관찰하는 언어를 만들어, 그 언어의 표시 의미가 합성적이고 연산 의미와 맞는다는 것을 증명한다. [M6](m6-3.md)에서 배운 모나드 합성을 예외와 로그가 동시에 있는 계산에 적용하고, 재귀로 확장할 때 값·예외·발산을 어떻게 구분할지 살펴본다. 10시간 중 2시간은 관찰과 효과 모델 정하기, 2시간은 손계산과 합성성, 2시간은 적합성 및 재귀 확장, 3시간은 Lean과 연습, 1시간은 관찰 차이를 직접 반례로 만드는 데 쓴다.
 
 ## 원리
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**작은 예로 먼저 보기.** $p = \mathsf{emit}(4, \mathsf{ret}(7))$ 뒤에 $k(n) = \mathsf{emit}(n, \mathsf{fail})$을 이어 붙인 `Seq p k`를 계산하자. $D(p) = ([4], \mathrm{some}\,7)$이고 후속 계산은 $D(k(7)) = ([7], \mathrm{none})$이므로 관찰 바인드 `bindObs`는 두 로그를 이어 $([4, 7], \mathrm{none})$을 돌려준다. 구문으로 합성한 $\mathsf{emit}(4, \mathsf{emit}(7, \mathsf{fail}))$을 큰걸음 규칙 `Eval`로 실행해도 정확히 $([4, 7], \mathrm{none})$이 나와, 최종 결과가 실패여도 그 전에 방출한 표식 `4`와 `7`이 순서대로 보존된다.
+
+:::annotated-formula 로그·예외 언어의 합성성과 연산·표시 양방향 적합성 (`compositional`, `adequate`)
+$$
+\underbrace{D(\mathrm{Seq}\,p\,k) = \mathrm{bindObs}(D(p),\; n \mapsto D(k(n)))}_{\text{(1) 합성성 (\texttt{compositional})}} \qquad \mathrm{bindObs}((t,r), f) = \begin{cases} (t, \mathrm{none}) & (r = \mathrm{none}) \\ (t \mathbin{++} u, r') & (r = \mathrm{some}\,n,\; f(n)=(u,r')) \end{cases} \qquad \underbrace{\mathrm{Eval}\,p\,o \;\Longleftrightarrow\; D(p) = o}_{\text{(2) 적합성 (\texttt{adequate})}}
+$$
+1. **효과 결합 순서의 선택**: `List Nat × Option A`에서는 실패 분기 `(t, none)`이 후속 함수 $f$를 건너뛰면서도 앞선 로그 $t$를 보존하고, 성공 분기에서는 $(a :: t) \mathbin{++} u = a :: (t \mathbin{++} u)$ 결합으로 합성성 ①이 성립한다.
+2. **양방향 적합성 (②)**: `sound`(`Eval p o → D(p) = o`)는 실행 유도에 대한 규칙 귀납으로, `complete`(`Eval p (D(p))`)는 구문 `p`에 대한 구조적 귀납과 등식 수송(`h ▸ complete p`)으로 닫는다.
+3. **문맥 정리로의 결합**: $D(p) = D(q)$이면 ①로부터 모든 허용 문맥 $C$에서 $D(C[p]) = D(C[q])$를 얻고, ②의 양방향으로 왕복해 연산 관찰 동치 $\mathrm{Eval}\,C[p]\,o \leftrightarrow \mathrm{Eval}\,C[q]\,o$를 도출한다.
+:::
+
+:::diagram tb-2-denotational-adequacy
+출력 트레이스와 종료 결과를 함께 기록하는 관찰 영역 $O = \mathsf{List}\,\mathsf{Nat} \times \mathsf{Option}\,\mathsf{Nat}$ 위에서 큰걸음 실행(`Eval p o`)과 표시 의미(`denote p = o`)를 양방향으로 연결하는 건전성(`sound`)·완전성(`complete`) 적합성 다리와, 순차 합성성(`compositional`)으로부터 문맥 동치를 얻는 구조.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 효과 있는 표시 의미론(denotational semantics)에서 문맥 $\Gamma$의 항 $e$는 환경 $\rho$를 받아 효과 계산 $M A$를 반환한다. $M$에 무엇을 포함할지는 언어가 프로그램 밖에 제공하는 정보에 달려 있다. 쓰인 로그의 순서가 의미 있을 때는 순서 있는 리스트가 필요하고, 로그를 모델 밖의 관찰로 간주한다면 내부 의미에서 지울 수 있다. 이 장은 자연수 결과, 예외 실패 여부, 외부로 출력된 자연수 표식의 순서를 관찰한다. 순차 합성이 이 관찰을 어떻게 옮기는지 먼저 정하고, 연산 규칙과 비교한다.
 
@@ -34,6 +76,17 @@
 
 이 제한된 문맥에서는 빈 문맥이 이미 전체 표시를 시험한다. 모든 문맥에서 관찰이 같다는 가정으로부터 $C=[\ ]$를 고르자. $p\Downarrow D(p)$는 완전성 증명 중 이미 얻은 유도이므로, 같은 관찰이 $q$에서도 나타난다. 건전성에서 $D(q)=D(p)$가 나온다. 따라서 이 조각에서 모든 지정 문맥에 대한 관찰 동치와 표시의 동일성이 일치한다. 언어를 확장한 뒤 감춰야 할 결과나 개방 문맥이 생기면 빈 문맥이 모든 의미 성분을 관찰한다는 논증부터 다시 검사해야 한다.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| 비교 축 | 로그 보존 모델 `List Nat × Option A` (`TB2`) | 실패 롤백 모델 `Option (List Nat × A)` / 상태 은닉 |
+| --- | --- | --- |
+| 실패 직전 방출된 출력 | `(trace, none)`에 그대로 남아 외부 실시간 출력 관찰과 일치 | `none` 하나로 합쳐져 실패 이전에 내보낸 모든 출력 기록이 소실됨 |
+| 모나드 법칙 성립 근거 | 빈 로그 `[]`의 항등성과 리스트 이어 붙이기 `++`의 결합법칙 | `Option` 단락 평가와 리스트 `++` 결합법칙(단, 실패 시 전체 로그 폐기) |
+| 트랜잭션·처리기 해석 | 이미 외부 채널로 전송된 비가역 I/O 사건 모델링에 적합 | 실패 시 버퍼를 통째로 되돌리는 원자적 트랜잭션 로그 모델링에 적합 |
+| 완전 추상성이 깨지는 지점 | 외부 처리기가 모든 로그를 삼키고 숨기면 표시가 과잉 구별을 남김 | 문맥이 읽을 수 있는 내부 상태를 표시에서 지우면 합성성 자체가 붕괴 |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 ## 작은 손계산과 유도
 
 $p=\mathsf{emit}(4,\mathsf{ret}(7))$, $k(n)=\mathsf{emit}(n,\mathsf{fail})$을 계산하자. 먼저 $D(p)=([4],\mathrm{some}(7))$이다. 후속 의미는 $D(k(7))=([7],\mathrm{none})$이다. 바인드가 로그를 이어 결과는 $([4,7],\mathrm{none})$이다. 반대로 구문에서 합성하면 첫 `emit` 앞부분을 보존하고 `ret 7` 꼬리를 $k(7)$로 치환해 $\mathsf{emit}(4,\mathsf{emit}(7,\mathsf{fail}))$을 만든다. 가장 안쪽 실패의 유도 $\mathsf{fail}\Downarrow([],\mathrm{none})$에 출력 규칙을 두 번 적용하면 같은 관찰이 나온다. 이 예에서 끝 결과가 실패여도 표식 4와 7은 둘 다 남아야 한다.
@@ -62,7 +115,25 @@ $p=\mathsf{emit}(4,\mathsf{ret}(7))$, $k(n)=\mathsf{emit}(n,\mathsf{fail})$을 �
 
 반대로 내부적으로 추적할 상태나 로그를 모두 외부 관찰로 간주하면 관찰 동치를 너무 엄격하게 만들 수도 있다. 처리기가 출력 이벤트를 외부로 보내지 않고 모두 버리며, 그 기록에 나중에 접근하는 요청도 허용하지 않는 언어를 생각해 보자. 첫 계산이 4를 한 번 버린 뒤 7을 반환하고 둘째 계산은 즉시 7을 반환한다. 처리 전 표시의 트레이스는 다르지만 이 처리 뒤의 관찰은 같다. 이때 완전 추상성을 재검토하는 출발점은 프로그램의 구문적 효과 전체가 아니라 처리한 뒤의 관찰 경계다.
 
+<!-- vnext-upgrade:scope-start -->
+
+| 제거한 전제 | 증명에서 깨지는 지점 | 구체적 반례 |
+| --- | --- | --- |
+| 관찰 바인드에서 첫 계산이 `fail`이어도 기본값 `0`으로 후속 $k(0)$ 실행 | `Seq .fail k = .fail`의 표시와 `bindObs` 결과가 어긋나 `compositional` 붕괴 | $p = \mathsf{fail},\; k(0) = \mathsf{emit}(99, \mathsf{ret}\,0)$에서 구문 합성은 `([], none)`이나 바인드는 `([99], some 0)` |
+| 가변 상태가 있는 언어에서 표시 $D(p)$에 반환값만 남기고 최종 상태 삭제 | 후속 문맥이 변경된 상태를 읽을 때 `bindObs`를 정의할 수 없어 합성성 실패 | 셀을 `1`로 쓰는 $p$와 그대로 두는 $q$는 둘 다 `0`을 반환하나 읽기 후속 $k$에서 `1 ≠ 0` |
+| 무한 발산을 추가하면서 종료 쌍 `(List Nat × Option A) ∪ {⊥}`만 사용 | 발산 도중 무한히 출력하는 계산과 침묵하며 도는 루프가 둘 다 `⊥`로 뭉개짐 | 스트리밍 접두사를 관찰하는 외부 환경에서는 유한 접두사나 `ITree`(TB-4)로 확장 필수 |
+
+<!-- vnext-upgrade:scope-end -->
+
 ## Lean 검증
+
+<!-- vnext-upgrade:lean-start -->
+
+**증명 전략.** 적합성 `adequate`에서 완전성 방향 `denote p = o → Eval p o`를 곧장 일반 `o`에 대해 귀납하려 하면 `emit` 가지에서 등식 분해가 번거로워진다. 대신 먼저 보조정리 `complete (p : Prog) : Eval p (denote p)`를 `p`의 구조적 귀납으로 증명하되, `emit a p` 가지에서 `cases eq : denote p with | mk trace result =>`로 꼬리 표시 쌍을 명시적 성분 `(trace, result)`로 쪼개 `Eval.emit` 생성자 모양에 맞춘 뒤, `adequate`에서는 등식 치환 `h ▸ complete p` 한 줄로 일반 `o`에 연결한다. 합성성 `compositional` 역시 `p`에 귀납한 뒤 `emit` 가지에서 `rw [ih]` 후 `denote p`의 성공·실패(`none` vs `some`)만 경우 분석하면 두 방향 모두 정의적 등식(`rfl`)으로 닫힌다.
+
+**검증된 선언 (`PLDeep.TB2`)** · [`Prog`](../lean/PLDeep/TB2.lean#Prog) · [`Observation`](../lean/PLDeep/TB2.lean#Observation) · [`denote`](../lean/PLDeep/TB2.lean#denote) · [`Eval`](../lean/PLDeep/TB2.lean#Eval) · [`sound`](../lean/PLDeep/TB2.lean#sound) · [`complete`](../lean/PLDeep/TB2.lean#complete) · [`adequate`](../lean/PLDeep/TB2.lean#adequate) · [`Seq`](../lean/PLDeep/TB2.lean#Seq) · [`bindObs`](../lean/PLDeep/TB2.lean#bindObs) · [`compositional`](../lean/PLDeep/TB2.lean#compositional)
+
+<!-- vnext-upgrade:lean-end -->
 
 [장 모듈](../lean/PLDeep/TB2.lean)의 `Observation`이 로그와 정상값 또는 실패를 쌍으로 묶는다. `sound`는 `Eval` 증명의 생성자에 귀납한다. `complete`는 프로그램 구조에 귀납해 계산 결과를 관찰로 삼는 유도를 만든다. 꼬리 `denote p`를 쌍으로 분해하는 이유는 출력 규칙이 로그와 결과를 각각 인수로 요구하기 때문이다.
 
@@ -88,6 +159,28 @@ theorem compositional (p : Prog) (k : Nat → Prog) :
 ```
 
 ## 연습
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise 칠판 증명 과제 · 로그·예외 언어의 표시 완전성(`complete`)과 순차 합성성(`compositional`) 증명
+프로그램 문법 `Prog`(`ret n`, `emit a p`, `fail`) 위에서 (1) 모든 $p$에 대해 `Eval p (denote p)`가 성립함을 보여 `Eval p o ↔ denote p = o`를 도출하고, (2) 모든 $p, k$에 대해 `denote (Seq p k) = bindObs (denote p) (fun n => denote (k n))`임을 구조적 귀납으로 증명하라.
+
+<details><summary>힌트</summary>
+
+(1)의 `emit a p` 단계에서는 `denote p`를 쌍 `(trace, result)`로 분해해야 `Eval.emit` 규칙을 적용할 수 있고, (2)의 `emit a p` 단계에서는 귀납 가설을 적용한 뒤 `result`가 `none`인지 `some n`인지 두 경우로 나누어 리스트 맨 앞 원소 `a :: _`가 `bindObs` 바깥으로 묶여 나오는지를 확인하라.
+
+</details>
+
+<details><summary>증명 개요</summary>
+
+1. (`complete`) `p`에 구조적 귀납한다. `ret n`과 `fail`은 `denote` 정의가 각각 `([], some n)`, `([], none)`이므로 `Eval.ret`, `Eval.fail`로 즉시 성립한다. `emit a p`에서는 `denote p = (trace, result)`로 분해해 귀납 가설 `Eval p (trace, result)`에 `Eval.emit`을 씌워 `Eval (.emit a p) (a :: trace, result)`를 얻고, 등식 `h : denote p = o`가 주어지면 치환으로 `adequate`의 역방향을 닫는다.
+2. (`compositional` 기저) `p = ret n`이면 좌변은 `denote (k n)`이고 우변은 `bindObs ([], some n) _ = ([] ++ (denote (k n)).1, (denote (k n)).2) = denote (k n)`이다. `p = fail`이면 양변 모두 `([], none)`이다.
+3. (`compositional` 단계) `p = emit a p'`이면 좌변 `denote (.emit a (Seq p' k))`의 꼬리에 귀납 가설을 대입한다. `denote p' = (tr, none)`이면 양변 모두 `(a :: tr, none)`이고, `denote p' = (tr, some n)`이면 좌변 `(a :: (tr ++ u), r)`과 우변 `((a :: tr) ++ u, r)`이 리스트 `::`/`++` 정의로 일치한다.
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. $D(\mathsf{emit}(4,\mathsf{emit}(4,\mathsf{fail})))$을 구하라.
 

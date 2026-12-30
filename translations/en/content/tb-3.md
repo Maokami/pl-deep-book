@@ -2,6 +2,29 @@
 
 # Compositional Semantics and Simulation
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*In this chapter.* Part III · TB Advanced Research Track (Chapter 3/6). Formalize state correspondence alongside forward and backward simulation, establish anti-stuttering well-founded measures and pass composition, and prove a small-step forward simulation from a work-list expression machine to a stack machine.
+
+*Prerequisites.* Rule induction on paths and well-founded measures from [W02 The Many Forms of Induction](w02.md), plus transition closures from [M2-3 Small-Step and Big-Step Semantics](m2-3.md).
+
+*Next.* The expression syntax, stack machine, and `Star` closure developed here directly feed the symbolic validator in [TB-5 Verified Compilation and Translation Validation](tb-5.md) and the full verified compiler in [TB-6 Research Project: A Small Verified Compiler](tb-6.md).
+:::
+
+**Lean 4** · [`PLDeep.TB3`](../lean/PLDeep/TB3.html) ([`.lean`](../lean/PLDeep/TB3.lean) · 20 declarations · zero `sorry`) · [Solutions](../lean/PLDeep/Solutions/TB3.html) · [Workbook](../workbook/tb-3.md)
+
+:::key-terms
+| Term | Symbol | Core Meaning | Lean 4 Formalization |
+| --- | --- | --- | --- |
+| Forward simulation | $R(s,t) \land s \to_S s' \Rightarrow \exists t',\; t \to_T^* t' \land R(s',t')$ | Local diagram transporting one source step to a zero-or-more-step target path preserving $R$ | `translate`, `forward`, `forwardRun` |
+| Backward simulation | $R(s,t) \land t \to_T t' \Rightarrow \exists s',\; s \to_S^* s' \land R(s',t')$ | Accounts for every target step via a matching source path, constraining target nondeterminism | Recoverable from forward + target determinism |
+| Stuttering & rank measure | $t = t' \Rightarrow \mathrm{rank}(s') < \mathrm{rank}(s)$ | Well-founded measure preventing infinite runs of zero-step target matches during decomposition | `workSize`, `rank`, `rankDrops` |
+| Reflexive-transitive closure | $a \to^* b$ | Zero-or-more-step path built from `nil` and `cons`, concatenated via `Star.trans` | `Star`, `Star.trans`, `compiledTrace` |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 <a id="이-장에서-할-일"></a>
 
 ## What You Will Do in This Chapter
@@ -11,6 +34,37 @@ Even when a compiler’s two languages compute the same values, their intermedia
 <a id="원리"></a>
 
 ## Principles
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**Worked warm-up example.** Run $x-(4-1)$ under $\rho(x)=9$ on initial stack $[22]$. Before and after the source decomposes the outer difference into $[\mathsf{eval}(x),\mathsf{eval}(4-1),\mathsf{sub}]$, lowering via `translate` yields the exact same five-instruction list `load x; push 4; push 1; sub; sub` by list associativity. Thus the target stutters for zero steps (`Star.nil`) while the source rank drops from $7$ to $6$; across the full run, $7$ source steps match $5$ target steps and both finish at stack $[6, 22]$.
+
+:::annotated-formula Forward Simulation via State Translation and Path Lifting (`forward`, `forwardRun`)
+$$
+\frac{q \to_{S,\rho} q'}{\underbrace{\mathsf{translate}(q) \to_{T,\rho}^* \mathsf{translate}(q')}_{\text{One-step diagram (\texttt{forward})}}} \;\Longrightarrow\; \frac{q \to_{S,\rho}^* q'}{\underbrace{\mathsf{translate}(q) \to_{T,\rho}^* \mathsf{translate}(q')}_{\text{Path lifting (\texttt{forwardRun})}}}
+$$
+1. **1-to-1 execution steps (`literal`, `lookup`, `subtract`)**: Pushing a literal, looking up a variable, or subtracting two values matches the head target instruction (`push`, `load`, `sub`) in a one-step path (`.cons step .nil`).
+2. **0-step decomposition stutter (`expand`)**: By list associativity, $\mathsf{compile}(l-r) \mathbin{++} \mathsf{lower}(k) = \mathsf{compile}(l) \mathbin{++} (\mathsf{compile}(r) \mathbin{++} (\mathsf{sub} :: \mathsf{lower}(k)))$, leaving `translate` unchanged and closing by `.nil`.
+3. **Path lifting and trace extraction (`forwardRun`, `compiledTrace`)**: Concatenate the first matched segment with the induction hypothesis via `Star.trans`, then feed `sourceEval ρ e [] s` to obtain a terminating target run to `([], eval ρ e :: s)`.
+:::
+
+:::diagram tb-3-forward-simulation
+Forward simulation square: each source transition $s \to_S s'$ matches either a non-empty target path $t \to_T^+ t'$ or a zero-step stutter ($t = t'$) accompanied by a strict well-founded decrease $\mathrm{rank}(s') < \mathrm{rank}(s)$.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
+
+<a id="왜-1대1-잠금걸음-대응과-단순-전방-존재-증인만으로는-컴파일러-검증이-부족한가"></a>
+
+### Why 1-to-1 Lockstep Matching and Plain Forward Simulation Alone Fall Short
+
+Proving compiler correctness at the small-step level must overcome two structural mismatches right at the start. The first is a **step-granularity mismatch**. Demanding naive 1-to-1 lockstep matching—where every source transition $s \to_S s'$ advances the target by exactly one instruction $t \to_T t'$—breaks immediately both when the source decomposes a compound AST node $l - r$ into pending sub-tasks (consuming *zero* target instructions) and when a single high-level operation lowers to a multi-instruction sequence (consuming $k > 1$ target instructions). Yet allowing unrestricted zero-step matches (`Star.nil`) lets a diverging source loop match an already halted target state forever, which is why zero-step matches must strictly decrease a well-founded `rank` measure.
+
+The second is a **direction mismatch between proof construction and safety**. Because users execute the compiled *target* binary, real compiler safety requires **backward behavioral refinement** $\mathrm{Beh}(T) \subseteq \mathrm{Beh}(S)$: every behavior the target exhibits must be permitted by the source. Compiler writers, however, translate syntax forward from source to target, making **forward simulation** ($s \to_S s'$ induces $t \to_T^* t'$) vastly easier to construct directly. On a nondeterministic target that harbors an extra crashing branch alongside its intended branch, forward simulation alone would happily pick the good branch as its existential witness and miss the crash! The signature move in verified compilers such as CompCert is to prove the natural forward simulation first and then combine it with **target transition determinism** to prove that the unique path the target *can* take is the safe path forward simulation already constructed—flipping forward existence into full backward refinement.
+
+<a id="전이-폐포와-전방후방-시뮬레이션"></a>
+
+### Transition Closures and Forward vs. Backward Simulation
 
 A transition system defines a set of initial states, one-step transitions, and final observations. In models with observable events such as input and output, label transitions with traces and concatenate the labels of a finite path in order. Observations of infinite paths depend on the behaviors defined by the language. The expression machine here has no external events on transitions and observes the final stack once no work remains. The reflexive transitive closure $\to^*$ of the one-step relation $\to$ permits zero or more steps. Concatenating $a\to^*b$ and $b\to^*c$ yields $a\to^*c$. For the proof, remove the first step of the first path and concatenate its tail with the second path inductively.
 
@@ -49,9 +103,45 @@ With an intermediate language between passes, compose their correspondence relat
 
 Separate compilation transforms units individually and links them later. To apply a whole-program translation theorem, also show how the linked target relates to the translation of the entire source. When linking results from the same compiler, establish that the translation relation for linkable modules persists under linking, then reuse closed-program simulation. When linking arbitrarily with modules written in other languages or with external libraries, specify open-module observations for calling conventions and public memory, and match both sides of the interface. Concatenating instruction lists here permits a later computation to continue. Module linking with calling conventions and global addresses requires a richer model.
 
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| Axis | Forward Simulation | Backward Simulation |
+| --- | --- | --- |
+| Single-step obligation | Given $s \to_S s'$, construct a matching target path $\exists t',\; t \to_T^* t'$ | Given $t \to_T t'$, construct a matching source path $\exists s',\; s \to_S^* s'$ |
+| Ease of construction | Directly follows how the compiler implements each source construct | Harder directly: must invert intermediate target machine states back to source steps |
+| Nondeterministic target | Existential choice can pick one good target branch while ignoring extra faulty branches | Quantifies over every target transition, directly establishing refinement $B(T)\subseteq B(S)$ |
+| Bridge between directions | With initial/final match and anti-stuttering rank, transports source runs forward | Recoverable from forward simulation when the target is deterministic (and source receptive) |
+
+<!-- vnext-upgrade:principles-bottom-end -->
+
 <a id="작은-손계산과-유도"></a>
 
 ## Small Hand Calculations and Derivations
+
+<a id="7단계-소스-대-5단계-타깃-정렬-추적과-타깃-결정성을-통한-후방-전환"></a>
+
+### Step-by-Step 7-vs-5 Aligned Simulation Trace and the Determinism Flip to Backward Refinement
+
+Align all seven source transitions of $x - (4 - 1)$ under $\rho(x) = 9$ and initial bottom stack $[22]$ against the well-founded `rank` and the five executed target instructions connected via `translate` (abbreviating `L x = load x`, `P n = push n`, and `S = sub`):
+
+```text
+Src#   Pending source worklist        Stack       rank   Translated target code    Matched target segment
+────   ────────────────────────────   ─────────   ────   ───────────────────────   ──────────────────────────
+0      [eval(x - (4 - 1))]            [22]        7      [L x, P 4, P 1, S, S]     (initial state)
+1      [eval x, eval(4 - 1), sub]     [22]        6      [L x, P 4, P 1, S, S]     0 steps (Star.nil, 7 → 6)
+2      [eval(4 - 1), sub]             [9, 22]     5      [P 4, P 1, S, S]          1 step  (Target.load)
+3      [eval 4, eval 1, sub, sub]     [9, 22]     4      [P 4, P 1, S, S]          0 steps (Star.nil, 5 → 4)
+4      [eval 1, sub, sub]             [4, 9, 22]  3      [P 1, S, S]               1 step  (Target.push)
+5      [sub, sub]                     [1,4,9,22]  2      [S, S]                    1 step  (Target.push)
+6      [sub]                          [3, 9, 22]  1      [S]                       1 step  (Target.subtract)
+7      []                             [6, 22]     0      []                        1 step  (Target.subtract)
+```
+
+Now trace in three steps how combining this forward path (`compiledTrace`) with **target determinism** (`∀ a b₁ b₂, Target ρ a b₁ → Target ρ a b₂ → b₁ = b₂`, formalized as `targetDeterministic` in [TB-6](tb-6.md)) immediately upgrades forward existence into backward safety:
+
+1. **Forward witness path**: `compiledTrace ρ e [22]` constructs a finite path $\pi : t_0 \to_{T,\rho}^* t_f$ from initial configuration $t_0 = (\mathsf{compile}\,e, [22])$ to normal halted state $t_f = ([], [6, 22])$.
+2. **Path uniqueness by induction on $\pi$**: Suppose the target machine actually executes *any* maximal path $\pi' : t_0 \to_{T,\rho}^* u$ reaching an irreducible state $u$. When $\pi$ is empty ($t_0 = t_f = ([], [6, 22])$), empty code admits no outgoing `Target` transition, forcing $u = t_f$. When $\pi$ begins with $t_0 \to_{T,\rho} t_1$ followed by $t_1 \to_{T,\rho}^* t_f$, state $t_0$ is not irreducible (witnessed by $t_1$), so $\pi'$ must also take some first step $t_0 \to_{T,\rho} u_1$; target determinism forces $u_1 = t_1$, and the induction hypothesis at $t_1$ forces $u = t_f$!
+3. **Backward refinement corollary**: **Every** maximal target execution starting from `(compile e, [22])` is prevented from diverging or getting stuck on an underflowed `sub` and must terminate uniquely at stack $[6, 22]$.
 
 In $\rho(x)=9$ translate $x-(4-1)$ for stack $[22]$. Initially the only task evaluates the whole expression. Decomposing the difference gives tasks to evaluate $x$, evaluate $(4-1)$, and subtract the results. Both states translate to code `load x; push 4; push 1; sub; sub` and stack $[22]$. The target therefore stays in place during source decomposition. Variable evaluation then matches target instruction `load x` and yields $[9,22]$. Decomposing the inner difference again leaves the translated state unchanged. Evaluating the two literals gives $[4,9,22]$ and $[1,4,9,22]$. The inner subtraction pushes $4-1=3$ to produce $[3,9,22]$, and the outer pushes $9-3=6$ to produce $[6,22]$. No tasks or instructions remain.
 
@@ -85,9 +175,27 @@ Two source modules can use the same type for passing a natural number while thei
 
 Backward step correspondence also requires the full final condition. Let the target already be finished with observation 1 and no transitions, and let the source likewise be finished with 0. Even if their initial states are related, there are no target steps to test, so the local backward step condition holds vacuously. The obligation to compare final values immediately fails. Unlike the forward example with an extra target branch, this failure occurs even when both sides are deterministic.
 
+<!-- vnext-upgrade:scope-start -->
+
+| Dropped Premise | Where the Proof Breaks | Concrete Counterexample |
+| --- | --- | --- |
+| Drop **reflexivity (`Star.nil`)** from path closure (require $\to^+$) | `expand` branch of `forward` has identical translated endpoints and cannot take a step | Executing the target's leading `push`/`load` during $l-r$ decomposition mutates the stack and breaks $R$ |
+| Drop **well-founded rank decrease (`rankDrops`)** on zero-step matches | Infinite-stuttering argument for divergence preservation collapses | An infinite self-loop $s \to_S s$ trivially matches an already halted target $t$ via zero steps forever |
+| Omit **final-observation agreement** in backward simulation | Halted states have zero outgoing steps, satisfying local step matching vacuously | Halted source returning $0$ and halted target returning $1$ pass local backward step checks yet disagree |
+
+<!-- vnext-upgrade:scope-end -->
+
 <a id="lean-검증"></a>
 
 ## Lean Verification
+
+<!-- vnext-upgrade:lean-start -->
+
+**Proof strategy.** Factor the proof into three clean layers: the **one-step diagram (`forward`)**, **path lifting (`forwardRun`)**, and **source evaluation (`sourceEval`)**. In the `expand` case of `forward`, do not search for a target step—normalize list concatenation via `List.append_assoc` so both translated states coincide, then supply `.nil`. In `sourceEval`, evaluating $l-r$ changes both the pending work suffix (`.eval r :: .sub :: ks`) and the intermediate stack (`eval ρ l :: s`), so `induction e generalizing ks s` is essential to keep both quantified in the induction hypotheses.
+
+**Verified declarations (`PLDeep.TB3`)** · [`Expr`](../lean/PLDeep/TB3.lean#Expr) · [`compile`](../lean/PLDeep/TB3.lean#compile) · [`Work`](../lean/PLDeep/TB3.lean#Work) · [`lower`](../lean/PLDeep/TB3.lean#lower) · [`Source`](../lean/PLDeep/TB3.lean#Source) · [`Target`](../lean/PLDeep/TB3.lean#Target) · [`Star`](../lean/PLDeep/TB3.lean#Star) · [`Star.trans`](../lean/PLDeep/TB3.lean#Star.trans) · [`translate`](../lean/PLDeep/TB3.lean#translate) · [`forward`](../lean/PLDeep/TB3.lean#forward) · [`workSize`](../lean/PLDeep/TB3.lean#workSize) · [`rank`](../lean/PLDeep/TB3.lean#rank) · [`rankDrops`](../lean/PLDeep/TB3.lean#rankDrops) · [`forwardRun`](../lean/PLDeep/TB3.lean#forwardRun) · [`sourceEval`](../lean/PLDeep/TB3.lean#sourceEval) · [`compiledTrace`](../lean/PLDeep/TB3.lean#compiledTrace)
+
+<!-- vnext-upgrade:lean-end -->
 
 In the [chapter module](../lean/PLDeep/TB3.lean), `Star` has constructors for an empty path and for prepending a step. `translate` lowers tasks and preserves the stack. In the next theorem, `expand` normalizes the association of list concatenation to equate the translated states. For each of the three execution transitions, supply one target transition and an empty suffix path.
 
@@ -114,6 +222,28 @@ theorem compiledTrace (ρ : Env) (e : Expr) (s : Stack) :
 <a id="연습"></a>
 
 ## Exercises
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise Board Proof Exercise · Zero-Step Translation Invariance and Rank Decrease on Decomposition
+For the source decomposition step $q = (\mathsf{eval}(l-r)::k,\; s) \to_{S,\rho} (\mathsf{eval}(l)::\mathsf{eval}(r)::\mathsf{sub}::k,\; s) = q'$, prove on paper that (1) $\mathsf{translate}(q) = \mathsf{translate}(q')$, yielding $\mathsf{translate}(q) \to_{T,\rho}^* \mathsf{translate}(q')$, and (2) under $|c|=1$, $|l-r|=|l|+|r|+2$, and $\mathrm{rank}(\mathsf{sub}::k)=1+\mathrm{rank}(k)$, $\mathrm{rank}(q') < \mathrm{rank}(q)$.
+
+<details><summary>Hint</summary>
+
+Unfold `lower` and `compile` on both sides to spot where list concatenation associativity applies, and compare the constant offsets $+2$ vs. $+1$ after canceling $\mathrm{rank}(k)$.
+
+</details>
+
+<details><summary>Proof outline</summary>
+
+1. Unfold $\mathsf{lower}(\mathsf{eval}(l-r)::k) = (\mathsf{compile}(l) \mathbin{++} \mathsf{compile}(r) \mathbin{++} [\mathsf{sub}]) \mathbin{++} \mathsf{lower}(k)$.
+2. Reassociate `++` and rewrite `[sub] ++ lower k` to `sub :: lower k` to match $\mathsf{lower}(q'.1)$; since stack $s$ is unchanged, conclude by `Star.nil` (`forward`).
+3. Compute $\mathrm{rank}(q.1) = |l| + |r| + 2 + \mathrm{rank}(k)$ and $\mathrm{rank}(q'.1) = |l| + |r| + 1 + \mathrm{rank}(k)$, giving strict decrease by $1$ (`rankDrops`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. Translate $3-(8-6)$ and write the successive stacks.
 

@@ -1,10 +1,52 @@
 # 검증된 컴파일과 번역 검증
 
+<!-- vnext-upgrade:top-start -->
+
+:::chapter-guide
+*이 장에서.* Part III · TB 심화 연구 트랙 (5/6장). 패스별 의미 보존(CompCert)과 사후 번역 검증(Alive2)의 명세·신뢰 경계를 비교하고, 상수 접기 정규화(`normalize`)와 기호 스택 실행(`symbolic`)을 이용해 승인된 모든 후보 코드가 임의 환경에서 정확함을 보장하는 검증기 건전성(`checked`)을 증명한다.
+
+*선수 지식.* [TB-3 합성적 의미론과 시뮬레이션](tb-3.md)의 산술식·스택 명령 모델과 [M7-1 Hoare 논리와 검증 조건 생성](m7-1.md)의 건전성·완전성 비대칭 구분을 사용한다.
+
+*이어지는 내용.* 이 장의 실행 함수 `run`, 정규화 `normalize`, 검증기 `validate`를 [TB-6 연구 프로젝트: 작은 검증 컴파일러](tb-6.md)에서 임의 초기 스택·계속 코드 명세 및 최적화 컴파일러와 하나로 결합한다.
+:::
+
+**Lean 4** · [`PLDeep.TB5`](../lean/PLDeep/TB5.html) ([`.lean`](../lean/PLDeep/TB5.lean) · 선언 11개 · `sorry` 0) · [연습 답안](../lean/PLDeep/Solutions/TB5.html) · [별책 추가 연습](../workbook/tb-5.md)
+
+:::key-terms
+| 용어 | 기호 | 핵심 의미 | Lean 4 형식화 |
+| --- | --- | --- | --- |
+| 번역 검증 (translation validation) | $\mathsf{validate}(e, c) = \mathsf{true} \Rightarrow \forall \rho,\; \mathsf{run}_\rho(c,[]) = [\mathsf{eval}_\rho(e)]$ | 후보 생성기는 신뢰 범위 밖으로 두고, 사후 검사기의 승인만으로 의미 보존을 획득 | `validate`, `checked` |
+| 의미 정제 (semantic refinement) | $\forall i,\; P(i) \Rightarrow B(c, i) \subseteq B(e, i)$ | 소스가 정의된 입력에서 타깃이 새 실패나 허용되지 않은 행동을 도입하지 않는 포함 관계 | Alive2 UB / `poison` 정제 방향 |
+| 상수 접기 정규화 (constant folding) | $\mathsf{eval}_\rho(\mathsf{normalize}(e)) = \mathsf{eval}_\rho(e)$ | 두 리터럴의 차 $\mathsf{lit}(a)-\mathsf{lit}(b)$를 컴파일 시점 리터럴 $\mathsf{lit}(a-b)$로 축약 | `foldSub`, `foldSound`, `normalizeSound` |
+| 기호 스택 실행 (symbolic execution) | $\mathsf{run}_\rho(c, \mathsf{map}\,\mathsf{eval}_\rho\,s) = \mathsf{map}^?(\mathsf{map}\,\mathsf{eval}_\rho)(\mathsf{symbolic}(c,s))$ | 구체 값 대신 식을 스택에 쌓아 한 번의 실행으로 모든 환경 $\rho$의 결과를 대표 | `symbolic`, `symbolicSound` |
+:::
+
+<!-- vnext-upgrade:top-end -->
+
 ## 이 장에서 할 일
 
 같은 최적화 패스의 모든 변환을 정리로 증명하는 방법도 있고, 패스가 내놓은 각 결과가 소스와 맞는지 검사하는 방법도 있다. 이번 장에서는 CompCert의 패스별 의미 보존과 Alive2의 번역 검증(translation validation)을 비교한 다음, [TB-3의 식과 스택 기계](tb-3.md)에 대해 작은 검증기를 작성한다. 10시간 중 2시간은 정확성 명세와 신뢰 경계, 2시간은 검증기의 손계산, 2시간은 의미 정제와 검증 한계, 3시간은 Lean과 연습, 1시간은 승인과 거부의 의미를 정리하는 데 쓴다.
 
 ## 원리
+
+<!-- vnext-upgrade:principles-top-start -->
+
+**작은 예로 먼저 보기.** 소스 $e = 8 - 3$의 정규형은 $\mathsf{lit}(5)$다. 상수 접기 후보 `[push 5]`는 기호 스택 `[lit 5]`를 내어 `acceptsFolded`로 승인되고, 피연산자 순서를 뒤집은 버그 후보 `[push 3, push 8, sub]`는 기호 스택 `[8, 3]`에서 $3 - 8 = 0$을 접어 `[lit 0]`이 되므로 `rejectsReversed`로 즉시 거부된다. 반면 $(x - 1) - 1$에 대한 후보 `load x; push 2; sub`는 모든 자연수에서 값이 같지만 구조 정규형이 $(x-1)-1 \neq x-2$라 보수적으로 거부된다(건전하지만 불완전).
+
+:::annotated-formula 기호 실행 가환성과 번역 검증기 건전성 (`symbolicSound`, `checked`)
+$$
+\frac{\overbrace{\mathsf{symbolic}(c, []) = \mathsf{some}\,[\mathsf{normalize}(e)]}^{\mathsf{validate}(e,c) = \mathsf{true}} \quad \overbrace{\mathsf{run}_\rho(c, \mathsf{val}_\rho(s)) = \mathsf{map}^?\,\mathsf{val}_\rho\,(\mathsf{symbolic}(c,s))}^{\text{기호-구체 가환 (\texttt{symbolicSound})}}}{\forall \rho,\; \mathsf{run}_\rho(c, []) = \mathsf{some}\,[\mathsf{eval}_\rho(e)]}
+$$
+1. **기호 스택 일반화 (`symbolicSound`)**: 명령을 하나 실행할 때마다 스택이 변하므로 임의의 기호 스택 $s$에 대해 `induction cs generalizing s`로 구체화 사상 $\mathsf{val}_\rho = \mathsf{List.map}(\mathsf{eval}_\rho)$와의 가환성을 먼저 세운다.
+2. **언더플로 동시 포착 (`sub` 길이 분기)**: 기호 스택 길이가 $0$ 또는 $1$이면 구체화된 스택 길이도 $0$ 또는 $1$이어서 양변이 모두 `none`이 되고, $r :: l :: s'$이면 `foldSound`로 새 꼭대기 값을 맞춘다.
+3. **검사 성공에서 전칭 정리로 (`checked`)**: `of_decide_eq_true`로 불리언 승인을 등식 `symbolic cs [] = some [normalize e]`로 바꾼 뒤, $s = []$에서의 `symbolicSound`와 `normalizeSound`를 결합해 모든 환경 $\rho$에 대한 실행 등식을 얻는다.
+:::
+
+:::diagram tb-5-verified-vs-tv
+컴파일러 함수 자체를 모든 입력 프로그램에 대해 한 번 증명하는 검증된 컴파일(CompCert)과, 비신뢰 최적화기가 낸 개별 `(소스, 후보 코드)` 쌍을 기호 실행 검사기 `validate e cs = true`가 승인할 때만 채택하는 번역 검증(Alive2)의 신뢰 경계 대조.
+:::
+
+<!-- vnext-upgrade:principles-top-end -->
 
 검증된 컴파일러(verified compiler)의 정리는 컴파일 함수와 대상 언어의 의미를 함께 양화한다. 예를 들어 $\mathsf{compile}(p)=\mathrm{ok}(q)$이고 소스 프로그램이 잘 정의되면, $q$의 관찰 가능한 행동은 소스 의미가 허용한다고 말할 수 있다. 컴파일러가 지원하지 않는 입력에 대해 정상적으로 오류를 보고할 가능성도 고려하므로 성공을 전제로 쓰는 경우가 많다. 컴파일러가 일단 성공으로 표시한 코드에 대해 정리가 성립해야 한다. 특정 언어의 정의되지 않은 동작을 허용하는 의미에서는 동작 포함의 전제와 방향을 주의해서 읽는다. 소스가 정의된 입력에서 새 타깃 실패가 생기지 않도록 해야 하며, 실행이 비결정적이라면 타깃의 모든 행동에 대한 제약과 소스 각 행동을 구현할 수 있다는 방향이 다르다.
 
@@ -33,6 +75,17 @@ Alive2의 SMT 기반 방식과 이 장의 기호 검증기는 채택 판단을 �
 기호 실행 $\mathsf{symbolic}$과 구체 실행 $\mathsf{run}_\rho$의 관계를 다음처럼 둔다. 빈 코드에서는 기호 스택 각 항을 평가하면 구체 스택이다. 코드가 첫 명령과 꼬리로 나뉘면, 첫 명령에서 기호로 바뀐 스택을 구체화하는 것과 구체 명령의 결과가 같다. 이 스택에 꼬리 코드의 귀납 가정을 적용한다. `push`와 `load`에서는 식의 평가 정의를 쓴다. `sub`에 스택 항목이 0개나 1개면 양쪽 실행은 실패한다. 두 개 이상이면 기호 뺄셈의 의미 등식으로 스택 위 구체 값이 맞고, 나머지 명령에 귀납 가정을 쓴다. 이 명세를 임의의 초깃값 스택에 대해 증명하면 호출마다 스택 길이가 달라지는 상황도 자연스럽게 귀납에서 처리된다.
 
 검증기 $V(e,c)$는 빈 기호 스택에서 코드 $c$를 실행한 결과가 정확히 $[\mathsf{normalize}(e)]$인지 계산한다. 이 검사는 실패와 정상적인 빈 스택, 두 값 이상을 남긴 경우까지 구분한다. 등식이 성립한다면 임의의 $\rho$에서 기호 실행 결과를 구체화하여 $[\mathsf{eval}_\rho(\mathsf{normalize}(e))]$를 얻고, 정규화 건전성으로 원래 소스 값 $\mathsf{eval}_\rho(e)$를 복원한다. 올바른 후보라도 정규형이 다르면 거부될 수 있다. 반면 성공한 후보에 대해서는 한두 개 환경만 비교한 결과가 아니라 모든 환경에 대한 정리가 성립한다.
+
+<!-- vnext-upgrade:principles-bottom-start -->
+
+| 비교 축 | 검증된 컴파일러 (CompCert 패스 증명) | 번역 검증기 (Alive2 / `validate` 사후 검사) |
+| --- | --- | --- |
+| 증명 대상과 시점 | 컴파일러 패스 함수 `compile` 자체에 대해 오프라인에서 $\forall p$ 1회 증명 | 컴파일 실행 시마다 개별 쌍 `(e, cs)`를 검사하고 검사기 건전성 `checked`만 증명 |
+| 신뢰 컴퓨팅 기반 (TCB) | 컴파일러 본체는 TCB에서 제외되나 패스가 바뀔 때마다 증명을 함께 수정해야 함 | 복잡한 휴리스틱 최적화기를 TCB 밖에 두고 작은 검증기 `validate`만 신뢰 |
+| 완전성과 거부 처리 | 지원 언어 범위 안의 모든 입력에 대해 항상 검증된 타깃 코드를 생성 | 올바른 최적화(`x - 0 ↦ x` 등)도 정규형·SMT 한계 밖이면 보수적으로 거부 가능 |
+| 컴파일 시간 비용 | 런타임 검증 오버헤드 없음 (증명은 컴파일러 빌드 시 완료) | 매 컴파일마다 기호 실행·SMT 정제 질의 비용 발생, 거부 시 폴백 경로 필요 |
+
+<!-- vnext-upgrade:principles-bottom-end -->
 
 ## 작은 손계산과 유도
 
@@ -64,7 +117,25 @@ $\mathsf{val}_\rho(s)$를 기호 스택 $s$의 각 식에 $\mathsf{eval}_\rho$�
 
 유한 전개 한계를 보는 작은 예도 만들 수 있다. 소스가 세 번째 반복에서 0을 반환하고 타깃은 같은 지점에서 1을 반환하며, 그 전에는 두 실행 모두 관찰 가능한 사건을 내지 않는다고 하자. 두 번 반복까지만 실행하는 비교에서는 서로 다른 반환값이 아직 등장하지 않는다. 한계를 세 번으로 늘리면 $0$과 $1$이 정상 결과로 각각 나타나, 타깃 결과가 소스에 허용되지 않음을 확인할 수 있다. 어느 도구가 어떤 한계를 적용했는지 확인할 때는 외부 관찰이 나타나는 위치와 그 전에 어떤 전이까지 열거했는지를 함께 살핀다.
 
+<!-- vnext-upgrade:scope-start -->
+
+| 제거한 전제 | 증명에서 깨지는 지점 | 구체적 반례 |
+| --- | --- | --- |
+| 최종 스택 전체 대신 **맨 위 원소(`head?`) 하나만 비교** | `[normalize e]` 단일 원소 리스트 등식이 깨져 잉여 스택 오염 허용 | `push 42; push 5`가 리터럴 $5$의 올바른 번역으로 잘못 승인되어 스택 바닥에 $42$가 남음 |
+| 기호 실행 대신 **단일 구체 환경 $\rho_0$ 테스트**로 대체 | 미해석 변수 $\mathsf{var}(x)$가 상수와 우연히 일치해 $\forall \rho$ 일반화 실패 | $\rho_0(x)=5$ 하나만 검사하면 변수 코드 `load x`를 상수 $5$의 번역으로 잘못 승인 |
+| 승인 직후 타깃에 **비검증 후속 패스(모듈러 폭 변환 등)** 적용 | `checked`가 보증한 자연수 절단 산술과 실제 기계 실행 의미의 연결 단절 | $3-8$이 검증기에서는 $0$으로 통과하지만 8비트 모듈러 타깃에서는 $251$로 실행되어 불일치 |
+
+<!-- vnext-upgrade:scope-end -->
+
 ## Lean 검증
+
+<!-- vnext-upgrade:lean-start -->
+
+**증명 전략.** 번역 검증기 건전성(`checked`)은 후보 코드 `cs`가 어떻게 생성되었는지 전혀 모르므로 식 귀납이 아니라 **명령 리스트 귀납(`symbolicSound`)**으로 풀어야 한다. 이때 빈 스택 `[]`만 놓고 귀납하면 첫 명령 직후 스택이 비지 않게 되어 귀납 가설이 막히므로, 임의 기호 스택 `s : List Expr`로 문장을 강화하고 `induction cs generalizing s`를 사용한다. `sub` 분기에서는 기호 스택을 `nil`, `cons r nil`, `cons r (cons l s)` 세 모양으로 나누면 짧은 두 경우는 `rfl`(`none = none`)로 닫히고, 길이가 $2$ 이상인 경우만 `foldSound`와 `ih (foldSub l r :: s)`로 연결된다.
+
+**검증된 선언 (`PLDeep.TB5`)** · [`run`](../lean/PLDeep/TB5.lean#run) · [`foldSub`](../lean/PLDeep/TB5.lean#foldSub) · [`foldSound`](../lean/PLDeep/TB5.lean#foldSound) · [`normalize`](../lean/PLDeep/TB5.lean#normalize) · [`normalizeSound`](../lean/PLDeep/TB5.lean#normalizeSound) · [`symbolic`](../lean/PLDeep/TB5.lean#symbolic) · [`symbolicSound`](../lean/PLDeep/TB5.lean#symbolicSound) · [`validate`](../lean/PLDeep/TB5.lean#validate) · [`checked`](../lean/PLDeep/TB5.lean#checked) · [`acceptsFolded`](../lean/PLDeep/TB5.lean#acceptsFolded) · [`rejectsReversed`](../lean/PLDeep/TB5.lean#rejectsReversed)
+
+<!-- vnext-upgrade:lean-end -->
 
 [장 모듈](../lean/PLDeep/TB5.lean)의 `run`은 명령 리스트가 줄어드는 함수다. 명령이 없는 경우에 현재 스택을 성공 결과로 주고, `sub`가 두 값에 접근할 수 없으면 `none`이다. `symbolic`의 명령 구조는 같지만 스택이 값 대신 식을 담는다. 다음 정의에서 `decide`는 식에 파생된 결정 가능한 동등성으로 결과가 정확히 같은지 계산한다.
 
@@ -84,6 +155,28 @@ theorem checked {e : Expr} {cs : List Instr} (ok : validate e cs = true) (ρ : E
 ```
 
 ## 연습
+
+<!-- vnext-upgrade:board-start -->
+
+:::proof-exercise 칠판 증명 과제 · 기호 스택 실행과 구체 스택 실행의 가환성에서 검증기 건전성 유도
+다음 두 보조정리 (A) $\forall \rho\,e,\; \mathsf{eval}_\rho(\mathsf{normalize}(e)) = \mathsf{eval}_\rho(e)$와 (B) $\forall \rho\,c\,s,\; \mathsf{run}_\rho(c, s.\mathsf{map}(\mathsf{eval}_\rho)) = (\mathsf{symbolic}(c,s)).\mathsf{map}(\mathsf{List.map}(\mathsf{eval}_\rho))$를 가정하고, 먼저 (B)의 `sub` 명령 단계($s = r :: l :: s'$)가 `foldSound`로 어떻게 닫히는지 보인 뒤, $\mathsf{symbolic}(c, []) = \mathsf{some}\,[\mathsf{normalize}(e)]$에서 $\forall \rho,\; \mathsf{run}_\rho(c, []) = \mathsf{some}\,[\mathsf{eval}_\rho(e)]$를 유도하라.
+
+<details><summary>힌트</summary>
+
+$s = r :: l :: s'$를 `map (eval ρ)`로 보낸 구체 스택 모양 $\mathsf{eval}_\rho(r) :: \mathsf{eval}_\rho(l) :: s'.\mathsf{map}(\mathsf{eval}_\rho)$에서 `run`이 어느 쪽에서 어느 쪽을 빼는지 확인하고, 마지막 유도에서는 (B)에 $s = []$를 대입하라.
+
+</details>
+
+<details><summary>증명 개요</summary>
+
+1. `sub :: cs`와 $s = r :: l :: s'$에서 좌변은 $\mathsf{run}_\rho(cs, (\mathsf{eval}_\rho(l) - \mathsf{eval}_\rho(r)) :: s'.\mathsf{map}(\mathsf{eval}_\rho))$로 펼쳐진다.
+2. `foldSound`로 머리 원소를 $\mathsf{eval}_\rho(\mathsf{foldSub}(l,r))$로 바꾸면 스택 전체가 $(\mathsf{foldSub}(l,r) :: s').\mathsf{map}(\mathsf{eval}_\rho)$가 되어 꼬리 `cs`의 귀납 가설과 정확히 맞물린다 (`symbolicSound`).
+3. (B)에 $s = []$와 $\mathsf{symbolic}(c,[]) = \mathsf{some}\,[\mathsf{normalize}(e)]$를 대입하면 $\mathsf{run}_\rho(c,[]) = \mathsf{some}\,[\mathsf{eval}_\rho(\mathsf{normalize}(e))]$를 얻고, (A)로 $\mathsf{some}\,[\mathsf{eval}_\rho(e)]$를 닫는다 (`checked`).
+
+</details>
+:::
+
+<!-- vnext-upgrade:board-end -->
 
 1. $\mathsf{validate}(8-3,[\mathsf{push}(5),\mathsf{push}(0)])$의 결과를 구하라.
 
