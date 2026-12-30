@@ -54,6 +54,20 @@ Two-dimensional Kripke step-indexed logical relation: world weakening preserves 
 
 <!-- vnext-upgrade:principles-top-end -->
 
+<a id="왜-구문-크기-논리적-관계는-재귀-타입과-고차-힙에서-순환에-빠지는가"></a>
+
+### Why Type-Size Logical Relations Hit Circularity on Recursive Types and Higher-Order Store
+
+The logical relations of [M4-2](m4-2.md) and [M4-3](m4-3.md) terminated cleanly for one structural reason: interpreting $A \to B$ and $A \times B$ recursed exclusively on strictly smaller subformulas $A$ and $B$. Adding **general recursive types** and **higher-order mutable references** breaks well-foundedness along two fronts at once.
+
+First, unfolding a recursive type such as $\mu X.(X \to \mathsf{Nat})$ to relate two folded values $\mathsf{fold}\,f$ and $\mathsf{fold}\,f'$ produces $(\mu X.(X \to \mathsf{Nat})) \to \mathsf{Nat}$, whose syntax is **strictly larger** than the type we started with. Worse, because $X$ occurs to the left of the arrow (a negative, contravariant position), the relation appears negated inside the premise of an implication, ruling out a plain monotone fixed point via [M6-2](m6-2.md). Second, once heap cells can store closures `ref (Unit → Nat)`—enabling Landin's knot `let r = ref (λ(). 0) in r := (λ(). !r ()); !r ()`—a Kripke world $W$ must map location pairs to value relations, while arrow-type value relations quantify over *all future worlds* $W' \sqsupseteq W$. Formulated naively in set theory, $\mathrm{World}$ must embed powerset-sized relations over $\mathrm{World}$ itself, triggering a Russell-style cardinality paradox where no such set of worlds exists!
+
+**Step-indexing** cuts both circularities with a single operational observation: **unfolding a recursive value (`unfold`) or dereferencing a heap cell (`!r`) always consumes at least one execution step**. Consequently, a value or world relation at observation budget $n + 1$ need only consult cell and unfolded-type relations at the **strictly smaller budget $n$**, restoring well-foundedness over the lexicographic measure $(n \in \mathbb{N},\; \text{type size})$.
+
+<a id="문맥-근사와-재귀-타입의-단계-인덱싱"></a>
+
+### Contextual Approximation and Step-Indexing for Recursive Types
+
 Consider contextual approximation of two closed computations $e,e'$. For any suitably typed closing observation context $C$, if $C[e]$ terminates with observable value $v$, then $C[e']$ allows the same observation. If the only observation at the result type is termination, compare termination alone. A logical relation gives conditions for when values are related at each type constructor, avoiding direct enumeration of all contexts. Integers are compared for equality. Pairs are related componentwise. Functions are tested on related inputs for related outputs. Separate computation and value relations connect evaluation of a function body to properties of its returned value.
 
 A value of recursive type $\mu X.T$ typically has the form $\mathsf{fold}\,v$, and its contents are accessed by elimination rule $\mathsf{unfold}(\mathsf{fold}\,v)\to v$. Relating two folded values through their contents introduces the unfolded type $T[\mu X.T/X]$, whose syntax may be larger than the original type. In $\mu X.(X\to\mathsf{Nat})$, with $X$ to the left of a function arrow, the relation requires itself as an input relation. Since this occurrence is in the premise of an implication, a monotone fixed point is unavailable without further justification. Step-indexing reflects the execution rule that observing the contents consumes one step, allowing an appeal to the relation at a smaller index. One possible recursion order uses the index first and the remaining type structure second at a fixed index. For example, consider recursive type $\mu X.T$ with folding and unfolding. At index 0, relate all closed value pairs of that type. At index $n+1$, relate $\mathsf{fold}(v)$ and $\mathsf{fold}(v')$ if $v,v'$ is in the value relation of unfolded type $T[\mu X.T/X]$ at index $n$. The definition recurses well-foundedly because the index decreases even when the unfolded syntax grows. Set the cost of function application and the termination test boundary in the computation relation according to the language’s transition rules.
@@ -100,6 +114,26 @@ Sequential composition in a context must pass the remaining observation budget t
 <a id="작은-손계산과-유도"></a>
 
 ## Small Hand Calculations and Derivations
+
+<a id="은닉-부호-반전-카운터-쌍의-kripke-단계-인덱스-증명-추적"></a>
+
+### Step-by-Step Kripke Step-Indexed Proof Trace on Opposite-Sign Hidden Counters
+
+Trace how Kripke worlds and step budgets prove contextual equivalence between two four-line higher-order counters whose hidden internal states move in opposite directions over integers (the left counter increments by $+1$, while the right counter decrements by $-1$ and negates on readout):
+
+```text
+-- Left counter e₁ : Unit → Int            ||  Right counter e₂ : Unit → Int
+let c₁ = ref 0 in                         ||  let c₂ = ref 0 in
+λ(). (c₁ := !c₁ + 1;                      ||  λ(). (c₂ := !c₂ - 1;
+      !c₁)                                ||        -(!c₂))
+```
+
+1. **Allocation and private relational invariant ($W_0 \sqsubseteq W_1$)**: Starting from empty world $W_0 = \varnothing$ and empty heaps, evaluating `ref 0` on both sides allocates fresh private locations $\ell_1, \ell_2$ with heaps $(h_1, h_2) = (\{\ell_1 \mapsto 0\}, \{\ell_2 \mapsto 0\})$. Instead of requiring equal cell contents, extend $W_0$ to $W_1$ by registering the **opposite-sign invariant** $(\ell_1, \ell_2, R_{\mathrm{cnt}})$ where $R_{\mathrm{cnt}}(v_1, v_2) \iff (v_1 \in \mathbb{Z} \land v_2 \in \mathbb{Z} \land v_1 = -v_2)$. Because $0 = -0$, $(h_1, h_2) \models W_1$ holds at birth, and because $\ell_1, \ell_2$ never escape the returned closures, no external context can mutate them directly.
+2. **Invocation in an arbitrary future world $W' \sqsupseteq W_1$ at budget $n$**: Suppose the surrounding context allocates arbitrarily many cells of its own—advancing to $W' \sqsupseteq W_1$ with $(h'_1, h'_2) \models_n W'$—and invokes both closures on `()`. Monotonicity $W_1 \sqsubseteq W'$ preserves $(\ell_1, \ell_2, R_{\mathrm{cnt}}) \in W'$, guaranteeing some $m \in \mathbb{Z}$ with $h'_1(\ell_1) = m$ and $h'_2(\ell_2) = -m$.
+3. **Consuming step budget and re-establishing $W'$**:
+   - Dereferencing `!c₁` and `!c₂` spends an execution step (lowering the remaining budget) and yields $m$ on the left and $-m$ on the right, so the arithmetic updates compute $m + 1$ and $-m - 1 = -(m + 1)$.
+   - Writing `c₁ := m + 1` and `c₂ := -(m + 1)` produces heaps $(h''_1, h''_2)$ satisfying $(m + 1) = -(-(m + 1))$ at $(\ell_1, \ell_2)$ while leaving every other entry of $W'$ untouched, re-establishing $(h''_1, h''_2) \models W'$!
+   - The final readout returns $m + 1$ on the left and $-(-(m + 1)) = m + 1$ on the right—identical observable integers in $\mathcal{V}_{\mathsf{Int}}$, across arbitrarily many calls.
 
 Take $l=\mathsf{tick}(\mathsf{done}\,7)$ and $r=\mathsf{diverge}$. At $E_0$ no natural number satisfies $k<0$, so the relation holds. At $E_1$ only $k=0$ is observable. The left needs to apply the delay rule once, so it cannot terminate in zero steps and the relation still holds. At $E_2$ the budget includes $k=1$. Use `done` for zero-step termination and wrap it in the `tick` rule to finish on the left with value 7 in one step. Right computation `diverge` has no termination constructor, so there is no witness $j$. The relation fails at this index. If the right were $\mathsf{tick}(\mathsf{tick}(\mathsf{done}\,7))$, choose $j=2$ as the right-hand witness for the left’s only terminating observation.
 

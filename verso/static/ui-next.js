@@ -62,6 +62,17 @@
   function formatDeepUnitId(id) {
     return id.toUpperCase();
   }
+  function sharedSiteRoot() {
+    const base = new URL(".", document.baseURI);
+    if (base.pathname.endsWith("/ko/")) {
+      base.pathname = base.pathname.slice(0, -3);
+    }
+    return base;
+  }
+  function resolveBookId() {
+    const raw = document.documentElement.dataset.bookId || document.querySelector("main")?.dataset.bookId || "pl-deep-book";
+    return raw.trim() || "pl-deep-book";
+  }
   (() => {
     for (const entry of document.querySelectorAll(
       "input[data-study-check], textarea[data-study-check]"
@@ -94,7 +105,9 @@
     const t = (en, kr) => ko ? kr : en;
     const slug = mainEl.querySelector(".study")?.dataset.slug || mainEl.dataset.pageSlug || "";
     const unitPath = slug ? `${ko ? "ko/" : ""}${slug}/` : "";
-    const key = "pl-deep-reader:annotations:v1";
+    const bookId = resolveBookId();
+    const legacyKey = "pl-deep-reader:annotations:v1";
+    const key = `${bookId}:annotations:v1`;
     const colors = /* @__PURE__ */ new Map([
       ["amber", t("Amber", "노랑")],
       ["mint", t("Mint", "초록")],
@@ -188,7 +201,7 @@
       });
     }
     function readItems() {
-      const value = localStorage.getItem(key);
+      const value = localStorage.getItem(key) ?? (bookId === "pl-deep-book" ? localStorage.getItem(legacyKey) : null);
       return value === null ? [] : unpack(JSON.parse(value));
     }
     function notify(msg) {
@@ -483,7 +496,7 @@
       );
     }
     function itemLink(item, navigate = false) {
-      const url = new URL(`${item.unitPath}index.html`, document.baseURI);
+      const url = new URL(`${item.unitPath}index.html`, sharedSiteRoot());
       const match = locations.get(item.id);
       url.hash = match?.block?.id || match?.changed && item.sectionId || item.passageId;
       if (navigate) url.searchParams.set("annotation", item.id);
@@ -1330,13 +1343,14 @@
         found.sort((a, b) => rank(a) - rank(b));
         list.replaceChildren();
         input.removeAttribute("aria-activedescendant");
+        const siteRoot = sharedSiteRoot();
+        const editionRoot = new URL(".", document.baseURI);
         const personal = annotations?.commands(query) || [];
         const results = [
           ...personal,
           ...found.map((row) => {
-            const isSharedRoot = row.kind === "lean" || row.href.startsWith("ko/");
-            const prefix = ko && row.ko && !isSharedRoot ? "" : "";
-            const resolvedHref = row.kind === "lean" ? ko ? `../${row.href}` : row.href : !ko && !row.en && row.ko ? `ko/${row.href}` : prefix + row.href;
+            const isSiteRelative = row.kind === "lean" || row.href.startsWith("lean/") || row.href.startsWith("ko/");
+            const resolvedHref = isSiteRelative ? new URL(row.href, siteRoot).href : row.en && !row.ko ? new URL(row.href, siteRoot).href : row.ko && !row.en ? new URL(`ko/${row.href}`, siteRoot).href : new URL(row.href, editionRoot).href;
             return {
               title: `${kinds[row.kind] || kinds.section} · ${(ko ? row.ko : row.en) || row.en || row.ko || ""}`,
               href: resolvedHref,
@@ -1561,7 +1575,7 @@
       card.id = "xref-preview";
       card.hidden = true;
       document.body.append(card);
-      const base = new URL(".", document.baseURI);
+      const base = sharedSiteRoot();
       let index;
       let active = null;
       let timer;

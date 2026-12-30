@@ -49,6 +49,8 @@ def assign_passage_ids(html: str, page_slug: str) -> str:
     out: list[str] = []
     last = 0
     sec_slug = "top"
+    seen_sec_slugs: dict[str, int] = {"top": 1}
+    used_ids: set[str] = set(re.findall(r'\bid="([^"]+)"', html))
     counter = 0
 
     for m in tag_re.finditer(body):
@@ -58,7 +60,10 @@ def assign_passage_ids(html: str, page_slug: str) -> str:
         if not closing and raw_name in ("h2", "h3"):
             id_m = re.search(r'\bid="([^"]+)"', attrs)
             if id_m:
-                sec_slug = re.sub(r"[^a-zA-Z0-9가-힣_-]+", "-", id_m.group(1)).strip("-")[:32] or "sec"
+                base_slug = re.sub(r"[^\w-]+", "-", id_m.group(1), flags=re.UNICODE).strip("-")[:36] or "sec"
+                occ = seen_sec_slugs.get(base_slug, 0) + 1
+                seen_sec_slugs[base_slug] = occ
+                sec_slug = base_slug if occ == 1 else f"{base_slug}-{occ}"
                 counter = 0
 
         in_skipped = any(skip for _, skip in stack)
@@ -69,7 +74,15 @@ def assign_passage_ids(html: str, page_slug: str) -> str:
                 if "data-passage" not in attrs:
                     counter += 1
                     existing_id = re.search(r'\bid="([^"]+)"', attrs)
-                    pid = existing_id.group(1) if existing_id else f"{page_slug}-{sec_slug}-p-{counter}"
+                    if existing_id:
+                        pid = existing_id.group(1)
+                    else:
+                        pid = f"{page_slug}-{sec_slug}-p-{counter}"
+                        dedup = 2
+                        while pid in used_ids:
+                            pid = f"{page_slug}-{sec_slug}-p-{counter}-{dedup}"
+                            dedup += 1
+                        used_ids.add(pid)
                     new_attrs = attrs
                     if not existing_id:
                         new_attrs += f' id="{escape(pid, quote=True)}"'

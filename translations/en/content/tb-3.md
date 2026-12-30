@@ -54,6 +54,18 @@ Forward simulation square: each source transition $s \to_S s'$ matches either a 
 
 <!-- vnext-upgrade:principles-top-end -->
 
+<a id="왜-1대1-잠금걸음-대응과-단순-전방-존재-증인만으로는-컴파일러-검증이-부족한가"></a>
+
+### Why 1-to-1 Lockstep Matching and Plain Forward Simulation Alone Fall Short
+
+Proving compiler correctness at the small-step level must overcome two structural mismatches right at the start. The first is a **step-granularity mismatch**. Demanding naive 1-to-1 lockstep matching—where every source transition $s \to_S s'$ advances the target by exactly one instruction $t \to_T t'$—breaks immediately both when the source decomposes a compound AST node $l - r$ into pending sub-tasks (consuming *zero* target instructions) and when a single high-level operation lowers to a multi-instruction sequence (consuming $k > 1$ target instructions). Yet allowing unrestricted zero-step matches (`Star.nil`) lets a diverging source loop match an already halted target state forever, which is why zero-step matches must strictly decrease a well-founded `rank` measure.
+
+The second is a **direction mismatch between proof construction and safety**. Because users execute the compiled *target* binary, real compiler safety requires **backward behavioral refinement** $\mathrm{Beh}(T) \subseteq \mathrm{Beh}(S)$: every behavior the target exhibits must be permitted by the source. Compiler writers, however, translate syntax forward from source to target, making **forward simulation** ($s \to_S s'$ induces $t \to_T^* t'$) vastly easier to construct directly. On a nondeterministic target that harbors an extra crashing branch alongside its intended branch, forward simulation alone would happily pick the good branch as its existential witness and miss the crash! The signature move in verified compilers such as CompCert is to prove the natural forward simulation first and then combine it with **target transition determinism** to prove that the unique path the target *can* take is the safe path forward simulation already constructed—flipping forward existence into full backward refinement.
+
+<a id="전이-폐포와-전방후방-시뮬레이션"></a>
+
+### Transition Closures and Forward vs. Backward Simulation
+
 A transition system defines a set of initial states, one-step transitions, and final observations. In models with observable events such as input and output, label transitions with traces and concatenate the labels of a finite path in order. Observations of infinite paths depend on the behaviors defined by the language. The expression machine here has no external events on transitions and observes the final stack once no work remains. The reflexive transitive closure $\to^*$ of the one-step relation $\to$ permits zero or more steps. Concatenating $a\to^*b$ and $b\to^*c$ yields $a\to^*c$. For the proof, remove the first step of the first path and concatenate its tail with the second path inductively.
 
 State correspondence $R(s,t)$ says that source state $s$ and target state $t$ represent matching points in the same computation. One form of forward simulation derives $t\to_T^*t'$ and $R(s',t')$ for some $t'$ from $R(s,t)$ and source transition $s\to_S s'$. If labels are present, the target path’s event trace must match that of the source step. Separately, a target initial state must correspond to each source initial state, and if a related source state terminates, the target must terminate with the same result or admit a specified finishing path. Together these conditions construct a target path for a source’s finite terminating execution. The induction base uses the empty path. Each step concatenates the simulation path with the rest of the path supplied by induction.
@@ -105,6 +117,31 @@ Separate compilation transforms units individually and links them later. To appl
 <a id="작은-손계산과-유도"></a>
 
 ## Small Hand Calculations and Derivations
+
+<a id="7단계-소스-대-5단계-타깃-정렬-추적과-타깃-결정성을-통한-후방-전환"></a>
+
+### Step-by-Step 7-vs-5 Aligned Simulation Trace and the Determinism Flip to Backward Refinement
+
+Align all seven source transitions of $x - (4 - 1)$ under $\rho(x) = 9$ and initial bottom stack $[22]$ against the well-founded `rank` and the five executed target instructions connected via `translate` (abbreviating `L x = load x`, `P n = push n`, and `S = sub`):
+
+```text
+Src#   Pending source worklist        Stack       rank   Translated target code    Matched target segment
+────   ────────────────────────────   ─────────   ────   ───────────────────────   ──────────────────────────
+0      [eval(x - (4 - 1))]            [22]        7      [L x, P 4, P 1, S, S]     (initial state)
+1      [eval x, eval(4 - 1), sub]     [22]        6      [L x, P 4, P 1, S, S]     0 steps (Star.nil, 7 → 6)
+2      [eval(4 - 1), sub]             [9, 22]     5      [P 4, P 1, S, S]          1 step  (Target.load)
+3      [eval 4, eval 1, sub, sub]     [9, 22]     4      [P 4, P 1, S, S]          0 steps (Star.nil, 5 → 4)
+4      [eval 1, sub, sub]             [4, 9, 22]  3      [P 1, S, S]               1 step  (Target.push)
+5      [sub, sub]                     [1,4,9,22]  2      [S, S]                    1 step  (Target.push)
+6      [sub]                          [3, 9, 22]  1      [S]                       1 step  (Target.subtract)
+7      []                             [6, 22]     0      []                        1 step  (Target.subtract)
+```
+
+Now trace in three steps how combining this forward path (`compiledTrace`) with **target determinism** (`∀ a b₁ b₂, Target ρ a b₁ → Target ρ a b₂ → b₁ = b₂`, formalized as `targetDeterministic` in [TB-6](tb-6.md)) immediately upgrades forward existence into backward safety:
+
+1. **Forward witness path**: `compiledTrace ρ e [22]` constructs a finite path $\pi : t_0 \to_{T,\rho}^* t_f$ from initial configuration $t_0 = (\mathsf{compile}\,e, [22])$ to normal halted state $t_f = ([], [6, 22])$.
+2. **Path uniqueness by induction on $\pi$**: Suppose the target machine actually executes *any* maximal path $\pi' : t_0 \to_{T,\rho}^* u$ reaching an irreducible state $u$. When $\pi$ is empty ($t_0 = t_f = ([], [6, 22])$), empty code admits no outgoing `Target` transition, forcing $u = t_f$. When $\pi$ begins with $t_0 \to_{T,\rho} t_1$ followed by $t_1 \to_{T,\rho}^* t_f$, state $t_0$ is not irreducible (witnessed by $t_1$), so $\pi'$ must also take some first step $t_0 \to_{T,\rho} u_1$; target determinism forces $u_1 = t_1$, and the induction hypothesis at $t_1$ forces $u = t_f$!
+3. **Backward refinement corollary**: **Every** maximal target execution starting from `(compile e, [22])` is prevented from diverging or getting stuck on an underflowed `sub` and must terminate uniquely at stack $[6, 22]$.
 
 In $\rho(x)=9$ translate $x-(4-1)$ for stack $[22]$. Initially the only task evaluates the whole expression. Decomposing the difference gives tasks to evaluate $x$, evaluate $(4-1)$, and subtract the results. Both states translate to code `load x; push 4; push 1; sub; sub` and stack $[22]$. The target therefore stays in place during source decomposition. Variable evaluation then matches target instruction `load x` and yields $[9,22]$. Decomposing the inner difference again leaves the translated state unchanged. Evaluating the two literals gives $[4,9,22]$ and $[1,4,9,22]$. The inner subtraction pushes $4-1=3$ to produce $[3,9,22]$, and the outer pushes $9-3=6$ to produce $[6,22]$. No tasks or instructions remain.
 

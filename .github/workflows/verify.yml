@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   verify:
@@ -39,6 +40,11 @@ jobs:
               jq -e 'any(.[]; .folder == "PLDeep")' >/dev/null; then
             printf 'LEAN_PLAYGROUND_URL=%s\n' "$HOSTED_EDITOR" >> "$GITHUB_ENV"
           fi
+      - name: Refresh public reader notes for Pages build
+        if: inputs.upload_pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/sync_open_notes.py --include-resolved --allow-api-failure
       - run: python3 verso/build_site.py
         env:
           LEAN_PLAYGROUND_PROJECT: PLDeep

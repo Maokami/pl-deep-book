@@ -142,7 +142,7 @@ def add_reader_chrome(
 
     html = re.sub(
         r"<main\b([^>]*)>",
-        lambda m: f'<main{m.group(1)} data-page-slug="{escape(path, quote=True)}">',
+        lambda m: f'<main{m.group(1)} data-book-id="pl-deep-book" data-page-slug="{escape(path, quote=True)}">',
         html,
         count=1,
     )

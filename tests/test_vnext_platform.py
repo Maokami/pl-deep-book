@@ -24,6 +24,7 @@ class ChapterDOMInspector(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.ids: set[str] = set()
+        self.duplicate_ids: list[str] = []
         self.scripts: list[str] = []
         self.aside_classes: list[set[str]] = []
         self.has_lean_meta_p = False
@@ -40,6 +41,8 @@ class ChapterDOMInspector(HTMLParser):
         attr_map = dict(attrs)
         el_id = attr_map.get("id")
         if el_id:
+            if el_id in self.ids:
+                self.duplicate_ids.append(el_id)
             self.ids.add(el_id)
         classes = set((attr_map.get("class") or "").split())
 
@@ -112,6 +115,11 @@ class VNextPlatformTests(unittest.TestCase):
                 dom.close()
 
                 ctx = f"[{lang_name}:{cid}]"
+                self.assertEqual(
+                    dom.duplicate_ids,
+                    [],
+                    f"{ctx} duplicate HTML id attributes: {dom.duplicate_ids}",
+                )
                 self.assertTrue(
                     any("chapter-guide" in c for c in dom.aside_classes),
                     f"{ctx} missing .chapter-guide",
