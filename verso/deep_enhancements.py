@@ -380,9 +380,10 @@ def build_study_feedback_panel(
     )
 
 
-def inject_open_notes(html: str, cid: str, ko: bool) -> str:
+def inject_open_notes(html: str, cid: str, ko: bool, notes_file: Path | None = None) -> str:
     """Inject resolved/open Q&A cards (.reader-notes) into chapter HTML when feedback/open-notes.json has items."""
-    notes_file = ROOT / "feedback/open-notes.json"
+    if notes_file is None:
+        notes_file = ROOT / "feedback/open-notes.json"
     if not notes_file.is_file():
         return html
     try:

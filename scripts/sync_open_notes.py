@@ -6,6 +6,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -17,9 +18,11 @@ CHAPTER_RE = re.compile(
     re.I,
 )
 URL_ANCHOR_RE = re.compile(
-    r"https://maokami\.github\.io/pl-deep-book/(?:ko/)?chapter-([a-z0-9-]+)/#([^\s<>]+)",
+    r"https://maokami\.github\.io/pl-deep-book/(?:ko/)?chapter-([a-z0-9-]+)/(?:index\.html)?#([^\s<>]+)",
     re.I,
 )
+NEXT_LINK_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
+PER_PAGE = 100
 SESSION_LINE_RE = re.compile(r"^(?:Session|Chapter):\s*([A-Za-z0-9-]+)\s*$", re.M)
 CREDIT_LINE_RE = re.compile(r"^Credit:\s*(.+?)\s*$", re.M)
 
@@ -36,7 +39,8 @@ def parse_issue(issue: dict, include_resolved: bool) -> dict | None:
     chapter = (url_m.group(1) if url_m else (sec_m.group(1) if sec_m else "")).lower()
     if not CHAPTER_RE.fullmatch(chapter):
         return None
-    anchor = url_m.group(2) if url_m else f"chapter-{chapter}"
+    raw_anchor = urllib.parse.unquote(url_m.group(2)).strip() if url_m else ""
+    anchor = raw_anchor or f"chapter-{chapter}"
     credit_m = CREDIT_LINE_RE.search(body)
     raw_title = str(issue.get("title") or "").strip()
     clean_title = re.sub(r"^\[[^\]]+\]\s*", "", raw_title).strip() or raw_title
@@ -53,8 +57,7 @@ def parse_issue(issue: dict, include_resolved: bool) -> dict | None:
     }
 
 
-def fetch_issues(repo: str, token: str | None) -> list[dict]:
-    api_url = f"https://api.github.com/repos/{repo}/issues?labels=textbook%20feedback&state=all&per_page=100"
+def fetch_issues(repo: str, token: str | None, per_page: int = PER_PAGE) -> list[dict]:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -62,9 +65,34 @@ def fetch_issues(repo: str, token: str | None) -> list[dict]:
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(api_url, headers=headers)
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    page = 1
+    next_url: str | None = (
+        f"https://api.github.com/repos/{repo}/issues"
+        f"?labels=textbook%20feedback&state=all&per_page={per_page}&page={page}"
+    )
+    all_issues: list[dict] = []
+    while next_url:
+        req = urllib.request.Request(next_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            batch = json.loads(resp.read().decode("utf-8"))
+            link_header = resp.headers.get("Link", "") if getattr(resp, "headers", None) else ""
+        if not isinstance(batch, list):
+            raise ValueError("Expected JSON list from GitHub Issues API")
+        if not batch:
+            break
+        all_issues.extend(batch)
+        if link_header:
+            m = NEXT_LINK_RE.search(link_header)
+            next_url = m.group(1) if m else None
+        elif len(batch) < per_page:
+            next_url = None
+        else:
+            page += 1
+            next_url = (
+                f"https://api.github.com/repos/{repo}/issues"
+                f"?labels=textbook%20feedback&state=all&per_page={per_page}&page={page}"
+            )
+    return all_issues
 
 
 def main() -> int:
