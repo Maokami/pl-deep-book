@@ -411,6 +411,10 @@ def build() -> None:
                 sp_file = edition / special / "index.html"
                 if sp_file.exists():
                     sp_html = sp_file.read_text(encoding="utf-8")
+                    sp_html = sp_html.replace(
+                        "https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js",
+                        "static/marked.min.js",
+                    )
                     sp_html = re.sub(r'<script[^>]*src="-verso-data/katex/[^"]+"[^>]*>\s*</script>', "", sp_html)
                     sp_html = re.sub(r'<link[^>]*href="-verso-data/katex/[^"]+"[^>]*>', "", sp_html)
                     sp_file.write_text(sp_html, encoding="utf-8")

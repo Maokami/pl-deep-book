@@ -27,18 +27,18 @@ export const DIAGRAM_REGISTRY: Readonly<Record<string, DiagramRenderer>> = {
       t(en, '왼쪽은 f(n)=n mod 2 핵 관계가 짝수·홀수 두 서로소 블록으로 분할하고, 오른쪽은 a <= b에서 [0]과 [1]이 1에서 겹치며 달라지는 반례를 보여 준다.',
         'Left shows kernel f(n)=n mod 2 partitioning numbers into disjoint even/odd blocks; right shows a <= b producing distinct overlapping classes [0] and [1].'),
       panelCard(16, 14, 316, 202, 1, t(en, '동치관계: 핵 f(n) = n mod 2', 'Equivalence: kernel f(n) = n mod 2')) +
-        stateBox(102, 108, 134, 72, 'positive', 10) +
-        textAt(102, 88, '[0] = {0, 2, 8, …}', 'code good') +
-        textAt(102, 118, 'f(x) = 0', 'small') +
-        stateBox(246, 108, 134, 72, 'positive', 10) +
-        textAt(246, 88, '[3] = {1, 3, 7, …}', 'code good') +
-        textAt(246, 118, 'f(x) = 1', 'small') +
+        stateBox(98, 108, 144, 72, 'positive', 10) +
+        textAt(98, 92, '[0] = {0, 2, 8, …}', 'code good small') +
+        textAt(98, 120, 'f(x) = 0', 'small') +
+        stateBox(250, 108, 144, 72, 'positive', 10) +
+        textAt(250, 92, '[3] = {1, 3, 7, …}', 'code good small') +
+        textAt(250, 120, 'f(x) = 1', 'small') +
         verdict(174, 182, 272, true, t(en, '[0] ∩ [3] = ∅ · 전체 분할', '[0] ∩ [3] = ∅ · Exact partition')) +
         panelCard(348, 14, 316, 202, 2, t(en, '대칭성 제거: 순서 a ≤ b', 'Drop symmetry: order a ≤ b'), true) +
-        stateBox(468, 108, 188, 74, 'soft', 10) +
-        textAt(424, 88, '[0] = {0, 1, 2, …}', 'code') +
-        stateBox(534, 116, 146, 52, 'negative', 10) +
-        textAt(534, 116, '[1] = {1, 2, …}', 'code bad') +
+        stateBox(464, 108, 196, 74, 'soft', 10) +
+        textAt(436, 90, '[0] = {0, 1, 2, …}', 'code small') +
+        stateBox(534, 118, 150, 48, 'negative', 10) +
+        textAt(534, 118, '[1] = {1, 2, …}', 'code bad small') +
         verdict(506, 182, 276, false, t(en, '1 ∈ [0] ∩ [1], 그러나 [0] ≠ [1]', '1 ∈ [0] ∩ [1], yet [0] ≠ [1]'))
     );
     const trace = traceChoices(
@@ -199,7 +199,7 @@ export const DIAGRAM_REGISTRY: Readonly<Record<string, DiagramRenderer>> = {
         badgePill(506, 76, 250, '(λx. λz. x)[x := y]  (z ∉ FV(y))', 'soft', 'code small') +
         curvedArrow(scope, 'M506 92 V120') +
         badgePill(506, 136, 236, t(en, 'λz. y   (상수 함수 의미 보존)', 'λz. y   (constant fn preserved)'), 'positive', 'code good') +
-        verdict(506, 184, 268, true, t(en, 'de Bruijn: (λ. λ. 1)[0 := free y] = λ. free y', 'de Bruijn: (λ. λ. 1)[0 := free y] = λ. free y'))
+        verdict(506, 184, 288, true, t(en, 'de Bruijn: (λ.λ.1)[0 := y] = λ. y', 'de Bruijn: (λ.λ.1)[0 := y] = λ. y'))
     );
     const trace = traceChoices(
       `${scope}-sub`,

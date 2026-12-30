@@ -1947,6 +1947,7 @@ main:has(.study) .edition-switch > :last-child {
   main [data-passage] { overflow-wrap: anywhere; }
   .passage-active { background-color: color-mix(in srgb, var(--textbook-link, #20554a) 7%, transparent); }
   @container main (min-width: 40rem) {
+    main:has(.context-lane) > .content-wrapper,
     main > .content-wrapper:has(.study) {
       /* Keep a clear strip between the widest block and the fixed chapter rail. */
       --passage-gutter: 3.75rem;
@@ -1954,9 +1955,12 @@ main:has(.study) .edition-switch > :last-child {
     }
   }
   @container main (min-width: 60rem) {
+    main:has(.context-lane) > :is(.content-wrapper, footer.license-notice),
     main > .content-wrapper:has(.study) {
       --outer: max(0px, (100% - var(--spread)) / 2);
-      margin-inline: var(--outer) calc(var(--outer) + var(--lane));
+      margin-inline: var(--outer) calc(var(--outer) + var(--lane)) !important;
+      max-inline-size: calc(100% - var(--outer) - var(--lane)) !important;
+      box-sizing: border-box;
     }
     .context-lane {
       display: grid;
